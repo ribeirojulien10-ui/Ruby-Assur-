@@ -221,6 +221,7 @@ export function openDatabase(file: string): SqliteDb {
   addColumnIfMissing(db, "templates", "fields", "TEXT NOT NULL DEFAULT '[]'");
   addColumnIfMissing(db, "requests", "fields", "TEXT NOT NULL DEFAULT '[]'");
   addColumnIfMissing(db, "requests", "info", "TEXT NOT NULL DEFAULT '{}'");
+  addColumnIfMissing(db, "requests", "auto_reminders", "SMALLINT NOT NULL DEFAULT 1");
   return new SqliteDb(db);
 }
 

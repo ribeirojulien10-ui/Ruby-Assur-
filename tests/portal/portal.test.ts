@@ -714,3 +714,27 @@ describe("Alerte « dossier démarré » (même incomplet)", () => {
     expect(getRequestDetail(ctx, admin, id)).toBeTruthy();
   });
 });
+
+describe("Relances automatiques (24 h puis 48 h)", () => {
+  it("désactivées par défaut ; envoient 2 relances max, uniquement en journée, sans stopper les dossiers complets", async () => {
+    const { runReminders } = await import("@/lib/portal/reminders");
+    const sent: { to: string; text: string }[] = [];
+    const send = async (m: { to: string; subject: string; text: string }) => { sent.push(m); };
+    const mk = () => newRequest(ctx, { isDemo: false, newClient: { fullName: "Client Réel Fictif", email: "reel@example.invalid", phone: "0600000009" } });
+    const { token } = await mk();
+    delete process.env.PORTAL_REMINDERS_ENABLED;
+    expect((await runReminders(ctx, send)).skipped).toBe("désactivé");
+    process.env.PORTAL_REMINDERS_ENABLED = "true";
+    ctx.clock.t = Date.parse("2030-01-02T11:00:00Z"); // mercredi 12 h Paris, 25 h après la création
+    expect((await runReminders(ctx, send)).sent).toBe(1);
+    expect(sent[0].text).toContain(token);
+    expect((await runReminders(ctx, send)).sent).toBe(0); // pas deux fois d'affilée
+    ctx.advance(25 * 3_600_000); // jeudi
+    expect((await runReminders(ctx, send)).sent).toBe(1);
+    ctx.advance(25 * 3_600_000);
+    expect((await runReminders(ctx, send)).sent).toBe(0); // maximum atteint
+    ctx.clock.t = Date.parse("2030-01-05T11:00:00Z"); // samedi
+    expect((await runReminders(ctx, send)).skipped).toBe("hors plage horaire");
+    delete process.env.PORTAL_REMINDERS_ENABLED;
+  });
+});

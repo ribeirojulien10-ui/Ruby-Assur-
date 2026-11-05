@@ -12,7 +12,7 @@ import { all, run } from "./db";
  */
 export type Sender = (msg: { to: string; subject: string; text: string }) => Promise<void>;
 
-const resendSender: Sender = async ({ to, subject, text }) => {
+export const resendSender: Sender = async ({ to, subject, text }) => {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("RESEND_API_KEY absent");
   const { error } = await new Resend(key).emails.send({

@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS requests(
   questions TEXT NOT NULL DEFAULT '[]',
   fields TEXT NOT NULL DEFAULT '[]',
   info TEXT NOT NULL DEFAULT '{}',
+  auto_reminders SMALLINT NOT NULL DEFAULT 1,  -- 0 = pas de relance automatique pour ce dossier
   answers TEXT NOT NULL DEFAULT '{}',
   token_hash TEXT UNIQUE,
   token_enc TEXT,
