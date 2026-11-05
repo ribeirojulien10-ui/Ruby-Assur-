@@ -88,3 +88,9 @@ export async function deleteFileRecord(ctx: PortalContext, file: FileRow) {
   await run(ctx.db, "UPDATE files SET deleted_at = ? WHERE id = ?", iso(ctx), file.id);
   await ctx.storage.remove(file.storage_key);
 }
+
+/** Premier geste du client sur un dossier (même incomplet) : UNE seule alerte « dossier démarré » par dossier. */
+export async function queueFirstActivity(ctx: PortalContext, requestId: string) {
+  const known = await get<{ id: string }>(ctx.db, "SELECT id FROM outbox WHERE kind = 'request_started' AND request_ref = ?", requestId);
+  if (!known) await queueNotification(ctx, "request_started", requestId);
+}

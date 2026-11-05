@@ -73,7 +73,7 @@ describe.each(DEFAULT_TEMPLATES.map((t) => [t.name, t] as const))("Produit : %s"
 
   it("parcours complet : informations → pièces → confirmation → Julien est prévenu une seule fois", async () => {
     const { id, token } = await create();
-    const before = ((await get(ctx.db, "SELECT COUNT(*) c FROM outbox")) as { c: number }).c;
+    const before = ((await get(ctx.db, "SELECT COUNT(*) c FROM outbox WHERE kind = 'request_ready'")) as { c: number }).c;
 
     // au départ, le dossier attend le client (sauf si rien n'est obligatoire)
     expect((await getRequestDetail(ctx, admin, id)).status).toBe("incomplete");
@@ -98,12 +98,12 @@ describe.each(DEFAULT_TEMPLATES.map((t) => [t.name, t] as const))("Produit : %s"
     const d = await getRequestDetail(ctx, admin, id);
     expect(d.status).toBe("complete"); // « En cours » : rien ne dit « complet »
     if (required.length > 0) expect(d.progress.percent).toBe(100);
-    expect((await get(ctx.db, "SELECT COUNT(*) c FROM outbox"))).toEqual({ c: before }); // pas d'alerte avant confirmation
+    expect((await get(ctx.db, "SELECT COUNT(*) c FROM outbox WHERE kind = 'request_ready'"))).toEqual({ c: before }); // pas d'alerte avant confirmation
 
     // il confirme : Julien est prévenu, une seule fois
     expect(await submitRequest(ctx, token)).toBe("to_review");
     await submitRequest(ctx, token);
-    expect(((await get(ctx.db, "SELECT COUNT(*) c FROM outbox")) as { c: number }).c).toBe(before + 1);
+    expect(((await get(ctx.db, "SELECT COUNT(*) c FROM outbox WHERE kind = 'request_ready'")) as { c: number }).c).toBe(before + 1);
 
     // côté Julien : les informations sont lisibles dans la fiche
     const fiche = await getRequestDetail(ctx, admin, id);

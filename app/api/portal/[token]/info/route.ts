@@ -1,5 +1,6 @@
 import { saveInfo } from "@/lib/portal/client";
 import { defaultContext } from "@/lib/portal/context";
+import { deliverOutbox } from "@/lib/portal/notify";
 import { failure, gate, json, limit } from "@/lib/portal/http";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     const { token } = await params;
     const body = (await req.json().catch(() => null)) as { values?: Record<string, unknown> } | null;
     if (!body?.values || typeof body.values !== "object") return json({ error: "Demande invalide.", code: "invalid_input" }, 400);
-    await saveInfo(await defaultContext(), token, body.values);
+    const ctx = await defaultContext();
+    await saveInfo(ctx, token, body.values);
+    void deliverOutbox(ctx).catch(() => undefined); // alerte « dossier démarré » (désactivée par défaut)
     return json({ ok: true });
   } catch (e) {
     return failure(e);

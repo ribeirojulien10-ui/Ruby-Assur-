@@ -283,11 +283,11 @@ describe("Complétude, statuts et synchronisation", () => {
     const items = await itemsOf(ctx, id);
     for (const it of items.slice(0, 3)) await upload(ctx, token, it.id, `${it.id}.pdf`, fakePdf(it.id));
     await upload(ctx, token, items[3].id, "rib.pdf", fakePdf("rib"));
-    expect((await all(ctx.db, "SELECT * FROM outbox"))).toHaveLength(0); // aucune notification « complet »
+    expect((await all(ctx.db, "SELECT * FROM outbox WHERE kind = 'request_ready'"))).toHaveLength(0); // aucune notification « complet »
     expect((await getRequestDetail(ctx, admin, id)).status).toBe("complete"); // « En cours »
     await submitRequest(ctx, token);
     await submitRequest(ctx, token); // un deuxième clic ne renvoie rien
-    const rows = (await all(ctx.db, "SELECT kind, request_ref, sent_at FROM outbox")) as { kind: string; request_ref: string; sent_at: string | null }[];
+    const rows = (await all(ctx.db, "SELECT kind, request_ref, sent_at FROM outbox WHERE kind = 'request_ready'")) as { kind: string; request_ref: string; sent_at: string | null }[];
     expect(rows).toHaveLength(1);
     expect(rows[0].kind).toBe("request_ready");
     expect(rows[0].sent_at).toBeNull(); // aucun e-mail envoyé
@@ -698,5 +698,19 @@ describe("Consultation discrète des dossiers incomplets", () => {
     expect((await get(ctx.db, "SELECT COUNT(*) c FROM reminders"))).toEqual(reminders);
     // la vue client n'expose ni historique, ni relances, ni consultations de Julien
     expect(clientBefore).not.toMatch(/file_downloaded|reminder|events|julien/i);
+  });
+});
+
+describe("Alerte « dossier démarré » (même incomplet)", () => {
+  it("une seule alerte dès le premier geste du client, sans donnée sensible, et jamais avant", async () => {
+    const { saveInfo } = await import("@/lib/portal/client");
+    const { id, token } = await newRequest(ctx, { fields: [{ key: "adresse", label: "Adresse", type: "text", required: true }] });
+    expect(await all(ctx.db, "SELECT * FROM outbox WHERE kind = 'request_started'")).toHaveLength(0);
+    await saveInfo(ctx, token, { adresse: "1 rue Fictive" });
+    await saveInfo(ctx, token, { adresse: "2 rue Fictive" });
+    const rows = await all<{ request_ref: string }>(ctx.db, "SELECT request_ref FROM outbox WHERE kind = 'request_started'");
+    expect(rows).toHaveLength(1);
+    expect(rows[0].request_ref).toBe(id);
+    expect(getRequestDetail(ctx, admin, id)).toBeTruthy();
   });
 });

@@ -37,8 +37,8 @@ export async function deliverOutbox(ctx: PortalContext, send: Sender = resendSen
     try {
       await send({
         to,
-        subject: "Ruby Assur' — un dossier est prêt à être examiné",
-        text: `Un dossier est prêt à être examiné.\n\nOuvrez votre espace professionnel (connexion requise) :\n${ctx.baseUrl.replace(/\/$/, "")}/espace-pro/dossiers/${n.request_ref}\n`,
+        subject: n.kind === "request_started" ? "Ruby Assur' — un client a commencé un dossier" : "Ruby Assur' — un dossier est prêt à être examiné",
+        text: `${n.kind === "request_started" ? "Un client a commencé à déposer un dossier (il peut être incomplet)." : "Un dossier est prêt à être examiné."}\n\nOuvrez votre espace professionnel (connexion requise) :\n${ctx.baseUrl.replace(/\/$/, "")}/espace-pro/dossiers/${n.request_ref}\n`,
       });
       await run(ctx.db, "UPDATE outbox SET sent_at = ? WHERE id = ?", iso(ctx), n.id);
       sent++;

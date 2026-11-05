@@ -18,10 +18,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     const ctx = await defaultContext();
     void await cleanupExpiredUploads(ctx);
     const intent = await createUploadIntent(ctx, token, { itemId: body.itemId, fileName: body.fileName, size: body.size });
+    // Production (Supabase) : URL signée du stockage privé, le fichier ne transite pas par Vercel (limite 4,5 Mo).
+    const direct = ctx.storage.directUpload ? (await ctx.storage.directUpload(intent.uploadId)).url : null;
     return json({
       uploadId: intent.uploadId,
-      // En production (Supabase), ce serait l'URL signée du stockage privé : le fichier n'ayant pas à transiter par Vercel.
-      uploadUrl: `/api/portal/uploads/${intent.uploadToken}`,
+      uploadUrl: direct ?? `/api/portal/uploads/${intent.uploadToken}`,
       expiresAt: intent.expiresAt,
     });
   } catch (e) {

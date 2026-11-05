@@ -18,7 +18,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     const ctx = await defaultContext();
     const result = await completeUpload(ctx, token, body.uploadId);
     // Notification à Julien (désactivée par défaut) : au mieux, sans bloquer ni échouer la réponse.
-    if (result.completed) void deliverOutbox(ctx).catch(() => undefined);
+    void deliverOutbox(ctx).catch(() => undefined);
     return json({ ok: true, replacement: result.replacement });
   } catch (e) {
     return failure(e);

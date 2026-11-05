@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { getProductBySlug } from "@/lib/products";
 import { LIMITS } from "./config";
 import { PAPER_QUESTION_KEY } from "./constants";
@@ -8,6 +9,7 @@ import {
   getItems,
   iso,
   logEvent,
+  queueFirstActivity,
   queueNotification,
   touch,
   type PortalContext,
@@ -195,6 +197,7 @@ export async function saveInfo(ctx: PortalContext, token: string, values: Record
   }
   await run(ctx.db, "UPDATE requests SET info = ? WHERE id = ?", JSON.stringify(info), request.id);
   await logEvent(ctx, request.id, "client", "info_saved");
+  await queueFirstActivity(ctx, request.id);
   await touch(ctx, request.id);
 }
 
@@ -296,7 +299,20 @@ export async function completeUpload(ctx: PortalContext, token: string, uploadId
   const up = await get<UploadRow>(ctx.db, "SELECT * FROM uploads WHERE id = ?", uploadId);
   if (!up || up.request_id !== request.id) throw new PortalError("not_found");
   if (up.consumed_at) throw new PortalError("bad_upload", "Autorisation déjà utilisée.");
-  if (!up.received_at) throw new PortalError("bad_upload", "Fichier non reçu.");
+  if (!up.received_at) {
+    // Téléversement direct vers le stockage : le serveur constate lui-même la taille et l'empreinte du fichier reçu.
+    if (!ctx.storage.directUpload) throw new PortalError("bad_upload", "Fichier non reçu.");
+    if (new Date(up.expires_at).getTime() <= ctx.now().getTime()) throw new PortalError("expired_link");
+    const got = await ctx.storage.readQuarantine(up.id).catch(() => null);
+    if (!got) throw new PortalError("bad_upload", "Fichier non reçu.");
+    if (got.length !== up.declared_size) {
+      await ctx.storage.dropQuarantine(up.id);
+      await run(ctx.db, "UPDATE uploads SET consumed_at = ? WHERE id = ?", iso(ctx), up.id);
+      throw new PortalError("bad_upload", "Téléversement incomplet.");
+    }
+    up.received_at = iso(ctx);
+    await run(ctx.db, "UPDATE uploads SET received_size=?, received_sha256=?, received_at=? WHERE id=?", got.length, createHash("sha256").update(got).digest("hex"), up.received_at, up.id);
+  }
 
   const item = await getItem(ctx, up.item_id);
   const burn = () => run(ctx.db, "UPDATE uploads SET consumed_at = ? WHERE id = ?", iso(ctx), up.id);
@@ -338,6 +354,7 @@ export async function completeUpload(ctx: PortalContext, token: string, uploadId
       await run(ctx.db, "UPDATE request_items SET state='received', reject_reason=NULL, reject_note=NULL, reviewed_at=NULL WHERE id=?", item.id);
       await run(ctx.db, "UPDATE uploads SET consumed_at = ? WHERE id = ?", t, up.id);
       await logEvent(ctx, request.id, "client", isReplacement ? "file_replaced" : "file_uploaded", { label: freshItem.label }, item.id);
+      await queueFirstActivity(ctx, request.id);
       await touch(ctx, request.id);
 
       const completed = false; // la notification à Julien se fait à la CONFIRMATION du client (voir submitRequest)
