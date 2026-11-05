@@ -6,7 +6,7 @@ import { dataDir } from "./config";
 /**
  * Base SQLite locale (module `node:sqlite` de Node, aucune dépendance native).
  * Le schéma est volontairement relationnel et simple pour être transposé en PostgreSQL
- * (voir supabase/migrations/0001_portail_documents.sql).
+ * (voir supabase/migrations/0002_portail_schema_complet.sql).
  */
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS clients(

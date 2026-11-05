@@ -7,7 +7,7 @@
 
 | Élément | Local (testé) | Production |
 |---|---|---|
-| Base de données | SQLite (`node:sqlite`), fichier `.data/portal.sqlite` | **Non fait** : schéma PostgreSQL préparé (`supabase/migrations/0001_portail_documents.sql`), jamais exécuté |
+| Base de données | SQLite (`node:sqlite`), fichier `.data/portal.sqlite` | **Non fait** : schéma PostgreSQL préparé (`supabase/migrations/0002_portail_schema_complet.sql`), jamais exécuté |
 | Stockage des fichiers | Disque privé `.data/storage/` (hors `public/`, droits 600, noms aléatoires) | **Non fait** : à brancher sur un stockage objet privé (voir §3) |
 | Téléversement | Autorisation temporaire → envoi en quarantaine → contrôle → stockage privé | Même séquence, mais l'envoi irait **directement du navigateur au stockage** (URL signée). La route locale `PUT /api/portal/uploads/[jeton]` ne conviendrait pas sur Vercel (limite 4,5 Mo par requête) |
 | Authentification de Julien | Better Auth (e-mail + mot de passe, sessions 8 h) — **réel** | À durcir : double authentification (plugin TOTP de Better Auth) |
