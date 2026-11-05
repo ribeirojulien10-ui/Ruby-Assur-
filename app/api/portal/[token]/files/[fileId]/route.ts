@@ -11,7 +11,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
   if (limited) return limited;
   try {
     const { token, fileId } = await params;
-    await deleteClientFile(defaultContext(), token, fileId);
+    await deleteClientFile(await defaultContext(), token, fileId);
     return json({ ok: true });
   } catch (e) {
     return failure(e);

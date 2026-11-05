@@ -47,9 +47,9 @@ function Blank({ f }: { f: InfoField }) {
 
 export default async function PrintQuestionnairePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const ctx = defaultContext();
-  if (resolveToken(ctx, token).state !== "ok") notFound();
-  const view = getClientView(ctx, token);
+  const ctx = await defaultContext();
+  if ((await resolveToken(ctx, token)).state !== "ok") notFound();
+  const view = await getClientView(ctx, token);
   if (view.printFields.length === 0) notFound();
 
   return (

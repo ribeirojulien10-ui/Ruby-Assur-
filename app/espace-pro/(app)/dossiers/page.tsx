@@ -27,7 +27,7 @@ export default async function DossiersPage({ searchParams }: { searchParams: Pro
     from: one(sp.from) || undefined,
     to: one(sp.to) || undefined,
   };
-  const rows = listRequests(defaultContext(), admin, filters);
+  const rows = await listRequests(await defaultContext(), admin, filters);
   const active = Object.values({ ...filters, missing: filters.missing || "" }).some(Boolean);
 
   return (

@@ -26,7 +26,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const admin = await getAdminSession();
     if (!admin) return json({ error: "Authentification requise.", code: "unauthorized" }, 401);
     const { id } = await params;
-    const file = await openFileForAdmin(defaultContext(), admin, id);
+    const file = await openFileForAdmin(await defaultContext(), admin, id);
     const inline = new URL(req.url).searchParams.get("disposition") === "inline" && INLINE_OK.has(file.type);
     const safeName = encodeURIComponent(file.name).replace(/['()]/g, escape);
     return new Response(file.stream, {

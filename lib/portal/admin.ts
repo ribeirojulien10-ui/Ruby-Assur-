@@ -82,42 +82,42 @@ const cleanFormats = (f?: string[]): string[] => {
   return ok.length ? Array.from(new Set(ok)) : [...DEFAULT_FORMATS];
 };
 
-function insertDefaultTemplates(ctx: PortalContext) {
-  DEFAULT_TEMPLATES.forEach((t, ti) => {
+async function insertDefaultTemplates(ctx: PortalContext) {
+  for (const [ti, t] of DEFAULT_TEMPLATES.entries()) {
     const id = newId();
-    run(ctx.db, "INSERT INTO templates(id, insurance_slug, name, description, instructions, questions, fields, is_default, sort, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+    await run(ctx.db, "INSERT INTO templates(id, insurance_slug, name, description, instructions, questions, fields, is_default, sort, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
       id, t.insuranceSlug, t.name, t.description, t.instructions ?? null, JSON.stringify(cleanQuestions(t.questions)), JSON.stringify(cleanFields(t.fields)), 1, ti, iso(ctx));
-    t.items.forEach((it, i) => {
-      run(ctx.db, "INSERT INTO template_items(id, template_id, label, instructions, required, sort, allowed_formats, condition_question, condition_equals) VALUES (?,?,?,?,?,?,?,?,?)",
+    for (const [i, it] of t.items.entries()) {
+      await run(ctx.db, "INSERT INTO template_items(id, template_id, label, instructions, required, sort, allowed_formats, condition_question, condition_equals) VALUES (?,?,?,?,?,?,?,?,?)",
         newId(), id, it.label, it.instructions ?? null, it.required ? 1 : 0, i, cleanFormats(it.formats).join(","),
         it.conditionQuestion ?? null, it.conditionQuestion ? (it.conditionEquals ?? "yes") : null);
-    });
-  });
+    }
+  }
 }
 
-export function ensureDefaultTemplates(ctx: PortalContext) {
-  const count = get<{ c: number }>(ctx.db, "SELECT COUNT(*) AS c FROM templates")?.c ?? 0;
+export async function ensureDefaultTemplates(ctx: PortalContext) {
+  const count = (await get<{ c: number }>(ctx.db, "SELECT COUNT(*) AS c FROM templates"))?.c ?? 0;
   if (count > 0) return;
-  tx(ctx.db, () => insertDefaultTemplates(ctx));
+  await tx(ctx.db, async () => await insertDefaultTemplates(ctx));
 }
 
 /**
  * Remplace les modèles INITIAUX par la version courante de default-templates.ts.
  * Les modèles créés ou dupliqués par Julien (is_default = 0) et les demandes déjà créées ne sont pas touchés.
  */
-export function resetDefaultTemplates(ctx: PortalContext) {
-  tx(ctx.db, () => {
-    run(ctx.db, "DELETE FROM templates WHERE is_default = 1");
-    insertDefaultTemplates(ctx);
+export async function resetDefaultTemplates(ctx: PortalContext) {
+  await tx(ctx.db, async () => {
+    await run(ctx.db, "DELETE FROM templates WHERE is_default = 1");
+    await insertDefaultTemplates(ctx);
   });
 }
 
-export function listTemplates(ctx: PortalContext, admin: AdminSession | null): TemplateView[] {
+export async function listTemplates(ctx: PortalContext, admin: AdminSession | null): Promise<TemplateView[]> {
   assertAdmin(admin);
-  ensureDefaultTemplates(ctx);
-  const ts = all<{ id: string; insurance_slug: string; name: string; description: string | null; instructions: string | null; questions: string; fields: string; is_default: number }>(
+  await ensureDefaultTemplates(ctx);
+  const ts = await all<{ id: string; insurance_slug: string; name: string; description: string | null; instructions: string | null; questions: string; fields: string; is_default: number }>(
     ctx.db, "SELECT * FROM templates ORDER BY sort, name");
-  return ts.map((t) => ({
+  return Promise.all(ts.map(async (t) => ({
     id: t.id,
     insuranceSlug: t.insurance_slug,
     name: t.name,
@@ -126,8 +126,8 @@ export function listTemplates(ctx: PortalContext, admin: AdminSession | null): T
     questions: parseJson<Question[]>(t.questions, []),
     fields: parseJson<InfoField[]>((t as { fields?: string }).fields, []),
     isDefault: !!t.is_default,
-    items: all<{ id: string; label: string; instructions: string | null; required: number; allowed_formats: string; max_mb: number | null; condition_question: string | null; condition_equals: string | null }>(
-      ctx.db, "SELECT * FROM template_items WHERE template_id = ? ORDER BY sort, rowid", t.id).map((i) => ({
+    items: (await all<{ id: string; label: string; instructions: string | null; required: number; allowed_formats: string; max_mb: number | null; condition_question: string | null; condition_equals: string | null }>(
+      ctx.db, "SELECT * FROM template_items WHERE template_id = ? ORDER BY sort, rowid", t.id)).map((i) => ({
       id: i.id,
       label: i.label,
       instructions: i.instructions ?? "",
@@ -137,7 +137,7 @@ export function listTemplates(ctx: PortalContext, admin: AdminSession | null): T
       conditionQuestion: i.condition_question,
       conditionEquals: (i.condition_equals as "yes" | "no" | null) ?? null,
     })),
-  }));
+  })));
 }
 
 const FIELD_TYPES = ["text", "textarea", "number", "date", "tel", "email", "choice", "persons"] as const;
@@ -178,57 +178,57 @@ function validateItems(items: TemplateItemInput[], questions: Question[], fields
   }
 }
 
-export function saveTemplate(ctx: PortalContext, admin: AdminSession | null, input: TemplateInput): string {
+export async function saveTemplate(ctx: PortalContext, admin: AdminSession | null, input: TemplateInput): Promise<string> {
   assertAdmin(admin);
   if (!getProductBySlug(input.insuranceSlug)) throw new PortalError("invalid_input", "Assurance inconnue.");
   if (!input.name?.trim()) throw new PortalError("invalid_input", "Nom du modèle requis.");
   const questions = cleanQuestions(input.questions);
   const fields = cleanFields(input.fields);
   validateItems(input.items, questions, fields.length);
-  return tx(ctx.db, () => {
+  return await tx(ctx.db, async () => {
     const id = input.id ?? newId();
     if (input.id) {
-      run(ctx.db, "UPDATE templates SET insurance_slug=?, name=?, description=?, instructions=?, questions=?, fields=?, updated_at=? WHERE id=?",
+      await run(ctx.db, "UPDATE templates SET insurance_slug=?, name=?, description=?, instructions=?, questions=?, fields=?, updated_at=? WHERE id=?",
         input.insuranceSlug, input.name.trim(), input.description ?? null, input.instructions ?? null, JSON.stringify(questions), JSON.stringify(fields), iso(ctx), id);
-      run(ctx.db, "DELETE FROM template_items WHERE template_id = ?", id);
+      await run(ctx.db, "DELETE FROM template_items WHERE template_id = ?", id);
     } else {
-      run(ctx.db, "INSERT INTO templates(id, insurance_slug, name, description, instructions, questions, fields, is_default, sort, updated_at) VALUES (?,?,?,?,?,?,?,0,999,?)",
+      await run(ctx.db, "INSERT INTO templates(id, insurance_slug, name, description, instructions, questions, fields, is_default, sort, updated_at) VALUES (?,?,?,?,?,?,?,0,999,?)",
         id, input.insuranceSlug, input.name.trim(), input.description ?? null, input.instructions ?? null, JSON.stringify(questions), JSON.stringify(fields), iso(ctx));
     }
-    input.items.forEach((it, i) =>
-      run(ctx.db, "INSERT INTO template_items(id, template_id, label, instructions, required, sort, allowed_formats, max_mb, condition_question, condition_equals) VALUES (?,?,?,?,?,?,?,?,?,?)",
+    for (const [i, it] of input.items.entries()) {
+      await run(ctx.db, "INSERT INTO template_items(id, template_id, label, instructions, required, sort, allowed_formats, max_mb, condition_question, condition_equals) VALUES (?,?,?,?,?,?,?,?,?,?)",
         newId(), id, it.label.trim(), it.instructions?.trim() || null, it.required ? 1 : 0, i, cleanFormats(it.formats).join(","),
-        it.maxMb ?? null, it.conditionQuestion || null, it.conditionQuestion ? (it.conditionEquals ?? "yes") : null),
-    );
+        it.maxMb ?? null, it.conditionQuestion || null, it.conditionQuestion ? (it.conditionEquals ?? "yes") : null);
+    }
     return id;
   });
 }
 
-export function deleteTemplate(ctx: PortalContext, admin: AdminSession | null, id: string) {
+export async function deleteTemplate(ctx: PortalContext, admin: AdminSession | null, id: string) {
   assertAdmin(admin);
-  run(ctx.db, "DELETE FROM templates WHERE id = ?", id);
+  await run(ctx.db, "DELETE FROM templates WHERE id = ?", id);
 }
 
 // ───────────────────────── Clients ─────────────────────────
 
-export function createClient(
+export async function createClient(
   ctx: PortalContext,
   admin: AdminSession | null,
   input: { fullName: string; email?: string; phone?: string; isDemo?: boolean },
-): string {
+): Promise<string> {
   assertAdmin(admin);
   const name = input.fullName?.trim();
   if (!name || name.length > 120) throw new PortalError("invalid_input", "Nom du client requis.");
   if (input.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email)) throw new PortalError("invalid_input", "E-mail invalide.");
   const id = newId();
-  run(ctx.db, "INSERT INTO clients(id, full_name, email, phone, is_demo, created_at) VALUES (?,?,?,?,?,?)",
+  await run(ctx.db, "INSERT INTO clients(id, full_name, email, phone, is_demo, created_at) VALUES (?,?,?,?,?,?)",
     id, name, input.email?.trim() || null, input.phone?.trim() || null, input.isDemo ? 1 : 0, iso(ctx));
   return id;
 }
 
-export function listClients(ctx: PortalContext, admin: AdminSession | null): ClientRow[] {
+export async function listClients(ctx: PortalContext, admin: AdminSession | null): Promise<ClientRow[]> {
   assertAdmin(admin);
-  return all<ClientRow>(ctx.db, "SELECT * FROM clients ORDER BY full_name COLLATE NOCASE");
+  return await all<ClientRow>(ctx.db, "SELECT * FROM clients ORDER BY full_name COLLATE NOCASE");
 }
 
 // ───────────────────────── Demandes ─────────────────────────
@@ -246,16 +246,16 @@ export interface CreateRequestInput {
   isDemo?: boolean;
 }
 
-function issueToken(ctx: PortalContext, requestId: string, ttlDays: number): string {
+async function issueToken(ctx: PortalContext, requestId: string, ttlDays: number): Promise<string> {
   const token = newToken();
   const expires = new Date(ctx.now().getTime() + ttlDays * 86_400_000).toISOString();
-  run(ctx.db,
+  await run(ctx.db,
     "UPDATE requests SET token_hash=?, token_enc=?, token_issued_at=?, expires_at=?, revoked_at=NULL WHERE id=?",
     hashToken(token), encryptToken(token), iso(ctx), expires, requestId);
   return token;
 }
 
-export function createRequest(ctx: PortalContext, admin: AdminSession | null, input: CreateRequestInput): { id: string; token: string } {
+export async function createRequest(ctx: PortalContext, admin: AdminSession | null, input: CreateRequestInput): Promise<{ id: string; token: string }> {
   assertAdmin(admin);
   const product = getProductBySlug(input.insuranceSlug);
   if (!product) throw new PortalError("invalid_input", "Assurance inconnue.");
@@ -265,27 +265,27 @@ export function createRequest(ctx: PortalContext, admin: AdminSession | null, in
   const ttl = input.linkTtlDays ?? LIMITS.defaultLinkTtlDays;
   if (!(ttl >= 1 && ttl <= 365)) throw new PortalError("invalid_input", "Durée de validité invalide.");
 
-  const clientId = input.clientId ?? (input.newClient ? createClient(ctx, admin, { ...input.newClient, isDemo: input.isDemo }) : null);
+  const clientId = input.clientId ?? (input.newClient ? await createClient(ctx, admin, { ...input.newClient, isDemo: input.isDemo }) : null);
   if (!clientId) throw new PortalError("invalid_input", "Client requis.");
-  if (!get(ctx.db, "SELECT id FROM clients WHERE id = ?", clientId)) throw new PortalError("not_found", "Client introuvable.");
+  if (!await get(ctx.db, "SELECT id FROM clients WHERE id = ?", clientId)) throw new PortalError("not_found", "Client introuvable.");
 
-  return tx(ctx.db, () => {
+  return await tx(ctx.db, async () => {
     const id = newId();
     const t = iso(ctx);
-    run(ctx.db,
+    await run(ctx.db,
       "INSERT INTO requests(id, client_id, insurance_slug, title, instructions, questions, answers, fields, info, is_demo, created_at, updated_at, last_activity_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
       id, clientId, input.insuranceSlug, input.title?.trim() || product.name, input.instructions?.trim() || null,
       JSON.stringify(questions), "{}", JSON.stringify(fields), "{}", input.isDemo ? 1 : 0, t, t, t);
-    input.items.forEach((it, i) =>
-      run(ctx.db,
+    for (const [i, it] of input.items.entries()) {
+      await run(ctx.db,
         "INSERT INTO request_items(id, request_id, label, instructions, required, sort, allowed_formats, max_bytes, condition_question, condition_equals) VALUES (?,?,?,?,?,?,?,?,?,?)",
         newId(), id, it.label.trim(), it.instructions?.trim() || null, it.required ? 1 : 0, i, cleanFormats(it.formats).join(","),
         Math.min(it.maxMb ? it.maxMb * 1024 * 1024 : LIMITS.maxFileBytes, LIMITS.maxFileBytes),
-        it.conditionQuestion || null, it.conditionQuestion ? (it.conditionEquals ?? "yes") : null),
-    );
-    const token = issueToken(ctx, id, ttl);
-    logEvent(ctx, id, "julien", "request_created", { items: input.items.length });
-    logEvent(ctx, id, "julien", "link_generated", { ttlDays: ttl });
+        it.conditionQuestion || null, it.conditionQuestion ? (it.conditionEquals ?? "yes") : null);
+    }
+    const token = await issueToken(ctx, id, ttl);
+    await logEvent(ctx, id, "julien", "request_created", { items: input.items.length });
+    await logEvent(ctx, id, "julien", "link_generated", { ttlDays: ttl });
     return { id, token };
   });
 }
@@ -294,37 +294,37 @@ export function linkUrl(ctx: PortalContext, token: string): string {
   return `${ctx.baseUrl.replace(/\/$/, "")}/documents/${token}`;
 }
 
-export function regenerateLink(ctx: PortalContext, admin: AdminSession | null, requestId: string, ttlDays: number = LIMITS.defaultLinkTtlDays): string {
+export async function regenerateLink(ctx: PortalContext, admin: AdminSession | null, requestId: string, ttlDays: number = LIMITS.defaultLinkTtlDays): Promise<string> {
   assertAdmin(admin);
-  const r = getRequest(ctx, requestId);
+  const r = await getRequest(ctx, requestId);
   if (r.closed_at) throw new PortalError("closed");
-  const token = issueToken(ctx, requestId, ttlDays);
-  logEvent(ctx, requestId, "julien", "link_regenerated", { ttlDays });
-  touch(ctx, requestId);
+  const token = await issueToken(ctx, requestId, ttlDays);
+  await logEvent(ctx, requestId, "julien", "link_regenerated", { ttlDays });
+  await touch(ctx, requestId);
   return token;
 }
 
-export function revokeLink(ctx: PortalContext, admin: AdminSession | null, requestId: string) {
+export async function revokeLink(ctx: PortalContext, admin: AdminSession | null, requestId: string) {
   assertAdmin(admin);
-  getRequest(ctx, requestId);
-  run(ctx.db, "UPDATE requests SET revoked_at = ? WHERE id = ?", iso(ctx), requestId);
-  logEvent(ctx, requestId, "julien", "link_revoked");
-  touch(ctx, requestId);
+  await getRequest(ctx, requestId);
+  await run(ctx.db, "UPDATE requests SET revoked_at = ? WHERE id = ?", iso(ctx), requestId);
+  await logEvent(ctx, requestId, "julien", "link_revoked");
+  await touch(ctx, requestId);
 }
 
-export function setLinkExpiry(ctx: PortalContext, admin: AdminSession | null, requestId: string, days: number) {
+export async function setLinkExpiry(ctx: PortalContext, admin: AdminSession | null, requestId: string, days: number) {
   assertAdmin(admin);
-  const r = getRequest(ctx, requestId);
+  const r = await getRequest(ctx, requestId);
   if (r.revoked_at) throw new PortalError("revoked_link");
   if (!(days >= 1 && days <= 365)) throw new PortalError("invalid_input");
-  run(ctx.db, "UPDATE requests SET expires_at = ? WHERE id = ?", new Date(ctx.now().getTime() + days * 86_400_000).toISOString(), requestId);
-  logEvent(ctx, requestId, "julien", "link_extended", { days });
+  await run(ctx.db, "UPDATE requests SET expires_at = ? WHERE id = ?", new Date(ctx.now().getTime() + days * 86_400_000).toISOString(), requestId);
+  await logEvent(ctx, requestId, "julien", "link_extended", { days });
 }
 
 /** Lien actif à recopier (déchiffré à la demande, uniquement pour la session administrateur). */
-export function getActiveLink(ctx: PortalContext, admin: AdminSession | null, requestId: string): string | null {
+export async function getActiveLink(ctx: PortalContext, admin: AdminSession | null, requestId: string): Promise<string | null> {
   assertAdmin(admin);
-  const r = getRequest(ctx, requestId);
+  const r = await getRequest(ctx, requestId);
   if (linkStateOf(r, ctx.now()) !== "active" || !r.token_enc) return null;
   const token = decryptToken(r.token_enc);
   return token ? linkUrl(ctx, token) : null;
@@ -354,8 +354,8 @@ export interface RequestListRow {
   isDemo: boolean;
 }
 
-function toListRow(ctx: PortalContext, r: RequestRow & { full_name: string }): RequestListRow {
-  const items = getItems(ctx, r.id);
+async function toListRow(ctx: PortalContext, r: RequestRow & { full_name: string }): Promise<RequestListRow> {
+  const items = await getItems(ctx, r.id);
   const answers = answersOf(r);
   const p = computeProgress(items, answers);
   return {
@@ -375,7 +375,7 @@ function toListRow(ctx: PortalContext, r: RequestRow & { full_name: string }): R
     toReplaceCount: p.toReplace.length,
     missingCount: p.missing.length,
     infoMissingCount: missingInfo(parseJson<InfoField[]>(r.fields, []), parseJson<Info>(r.info, {}), answers).length,
-    lastClientActivityAt: get<{ t: string | null }>(ctx.db, "SELECT MAX(created_at) AS t FROM events WHERE request_id = ? AND actor = 'client'", r.id)?.t ?? null,
+    lastClientActivityAt: (await get<{ t: string | null }>(ctx.db, "SELECT MAX(created_at) AS t FROM events WHERE request_id = ? AND actor = 'client'", r.id))?.t ?? null,
     isDemo: !!r.is_demo,
   };
 }
@@ -389,12 +389,13 @@ export interface ListFilters {
   to?: string;
 }
 
-export function listRequests(ctx: PortalContext, admin: AdminSession | null, f: ListFilters = {}): RequestListRow[] {
+export async function listRequests(ctx: PortalContext, admin: AdminSession | null, f: ListFilters = {}): Promise<RequestListRow[]> {
   assertAdmin(admin);
-  const rows = all<RequestRow & { full_name: string }>(
+  const raw = await all<RequestRow & { full_name: string }>(
     ctx.db,
     `SELECT r.*, c.full_name FROM requests r JOIN clients c ON c.id = r.client_id ORDER BY r.last_activity_at DESC`,
-  ).map((r) => toListRow(ctx, r));
+  );
+  const rows = await Promise.all(raw.map((r) => toListRow(ctx, r)));
   const q = f.q?.trim().toLowerCase();
   return rows.filter((r) => {
     if (q && !r.clientName.toLowerCase().includes(q) && !r.title.toLowerCase().includes(q)) return false;
@@ -416,9 +417,9 @@ export interface Dashboard {
   activity: { id: string; requestId: string; clientName: string; title: string; actor: string; type: string; at: string }[];
 }
 
-export function dashboard(ctx: PortalContext, admin: AdminSession | null): Dashboard {
+export async function dashboard(ctx: PortalContext, admin: AdminSession | null): Promise<Dashboard> {
   assertAdmin(admin);
-  const rows = listRequests(ctx, admin);
+  const rows = await listRequests(ctx, admin);
   const counts = { incomplete: 0, complete: 0, to_review: 0, toExamine: 0, toReplace: 0, closed: 0, validated: 0 };
   for (const r of rows) {
     if (r.status === "incomplete") counts.incomplete++;
@@ -432,13 +433,13 @@ export function dashboard(ctx: PortalContext, admin: AdminSession | null): Dashb
   const attention = rows
     .filter((r) => r.status === "to_review" || r.status === "complete" || (r.status !== "closed" && r.toReviewCount > 0))
     .slice(0, 8);
-  const activity = all<{ id: string; request_id: string; full_name: string; title: string; actor: string; type: string; created_at: string }>(
+  const activity = (await all<{ id: string; request_id: string; full_name: string; title: string; actor: string; type: string; created_at: string }>(
     ctx.db,
     `SELECT e.id, e.request_id, c.full_name, r.title, e.actor, e.type, e.created_at
        FROM events e JOIN requests r ON r.id = e.request_id JOIN clients c ON c.id = r.client_id
       WHERE e.type NOT IN ('file_downloaded')
       ORDER BY e.created_at DESC, e.rowid DESC LIMIT 12`,
-  ).map((e) => ({ id: e.id, requestId: e.request_id, clientName: e.full_name, title: e.title, actor: e.actor, type: e.type, at: e.created_at }));
+  )).map((e) => ({ id: e.id, requestId: e.request_id, clientName: e.full_name, title: e.title, actor: e.actor, type: e.type, at: e.created_at }));
   const inProgress = rows
     .filter((r) => r.status !== "closed")
     .sort((a, b) => (b.lastClientActivityAt ?? "").localeCompare(a.lastClientActivityAt ?? "") || b.lastActivityAt.localeCompare(a.lastActivityAt))
@@ -463,12 +464,12 @@ export interface RequestDetail {
   reminders: { id: string; channel: string; missing_count: number; created_at: string }[];
 }
 
-export function getRequestDetail(ctx: PortalContext, admin: AdminSession | null, id: string): RequestDetail {
+export async function getRequestDetail(ctx: PortalContext, admin: AdminSession | null, id: string): Promise<RequestDetail> {
   assertAdmin(admin);
-  const request = getRequest(ctx, id);
-  const client = get<ClientRow>(ctx.db, "SELECT * FROM clients WHERE id = ?", request.client_id)!;
-  const items = getItems(ctx, id);
-  const files = getFiles(ctx, id);
+  const request = await getRequest(ctx, id);
+  const client = (await get<ClientRow>(ctx.db, "SELECT * FROM clients WHERE id = ?", request.client_id))!;
+  const items = await getItems(ctx, id);
+  const files = await getFiles(ctx, id);
   const answers = answersOf(request);
   const progress = computeProgress(items, answers);
   const applicableIds = new Set(items.filter((i) => !i.condition_question || answers[i.condition_question] === i.condition_equals).map((i) => i.id));
@@ -485,14 +486,14 @@ export function getRequestDetail(ctx: PortalContext, admin: AdminSession | null,
     fields: visibleFields(parseJson<InfoField[]>(request.fields, []), answers),
     info: parseJson<Info>(request.info, {}),
     infoMissing: missingInfo(parseJson<InfoField[]>(request.fields, []), parseJson<Info>(request.info, {}), answers),
-    events: all<EventRow>(ctx.db, "SELECT * FROM events WHERE request_id = ? ORDER BY created_at DESC, rowid DESC", id),
-    reminders: all(ctx.db, "SELECT id, channel, missing_count, created_at FROM reminders WHERE request_id = ? ORDER BY created_at DESC", id),
+    events: await all<EventRow>(ctx.db, "SELECT * FROM events WHERE request_id = ? ORDER BY created_at DESC, rowid DESC", id),
+    reminders: await all(ctx.db, "SELECT id, channel, missing_count, created_at FROM reminders WHERE request_id = ? ORDER BY created_at DESC", id),
   };
 }
 
 // ───────────────────────── Examen des pièces ─────────────────────────
 
-export function reviewItem(
+export async function reviewItem(
   ctx: PortalContext,
   admin: AdminSession | null,
   itemId: string,
@@ -500,82 +501,82 @@ export function reviewItem(
   opts: { reason?: string; note?: string } = {},
 ) {
   assertAdmin(admin);
-  const item = getItem(ctx, itemId);
-  const req = getRequest(ctx, item.request_id);
+  const item = await getItem(ctx, itemId);
+  const req = await getRequest(ctx, item.request_id);
   if (req.closed_at) throw new PortalError("closed");
   if (item.state === "to_provide") throw new PortalError("conflict", "Aucun fichier à examiner.");
   const t = iso(ctx);
   if (decision === "validate") {
     if (item.state === "to_replace") throw new PortalError("conflict", "Pièce en attente de remplacement.");
-    run(ctx.db, "UPDATE request_items SET state='validated', reviewed_at=?, validated_at=?, reject_reason=NULL, reject_note=NULL WHERE id=?", t, t, itemId);
-    logEvent(ctx, req.id, "julien", "item_validated", { label: item.label }, itemId);
+    await run(ctx.db, "UPDATE request_items SET state='validated', reviewed_at=?, validated_at=?, reject_reason=NULL, reject_note=NULL WHERE id=?", t, t, itemId);
+    await logEvent(ctx, req.id, "julien", "item_validated", { label: item.label }, itemId);
   } else {
     const reason = opts.reason ?? "autre";
-    run(ctx.db, "UPDATE request_items SET state='to_replace', reviewed_at=?, validated_at=NULL, reject_reason=?, reject_note=? WHERE id=?", t, reason, opts.note?.trim().slice(0, 300) || null, itemId);
+    await run(ctx.db, "UPDATE request_items SET state='to_replace', reviewed_at=?, validated_at=NULL, reject_reason=?, reject_note=? WHERE id=?", t, reason, opts.note?.trim().slice(0, 300) || null, itemId);
     // Le client devra confirmer à nouveau son envoi une fois la pièce remplacée.
-    run(ctx.db, "UPDATE requests SET submitted_at = NULL WHERE id = ?", req.id);
-    logEvent(ctx, req.id, "julien", "item_to_replace", { label: item.label, reason }, itemId);
+    await run(ctx.db, "UPDATE requests SET submitted_at = NULL WHERE id = ?", req.id);
+    await logEvent(ctx, req.id, "julien", "item_to_replace", { label: item.label, reason }, itemId);
   }
-  touch(ctx, req.id);
+  await touch(ctx, req.id);
 }
 
-export function addItem(ctx: PortalContext, admin: AdminSession | null, requestId: string, input: TemplateItemInput) {
+export async function addItem(ctx: PortalContext, admin: AdminSession | null, requestId: string, input: TemplateItemInput) {
   assertAdmin(admin);
-  const req = getRequest(ctx, requestId);
+  const req = await getRequest(ctx, requestId);
   if (req.closed_at) throw new PortalError("closed");
   validateItems([input], parseJson<Question[]>(req.questions, []));
-  const sort = (get<{ m: number | null }>(ctx.db, "SELECT MAX(sort) AS m FROM request_items WHERE request_id = ?", requestId)?.m ?? -1) + 1;
+  const sort = ((await get<{ m: number | null }>(ctx.db, "SELECT MAX(sort) AS m FROM request_items WHERE request_id = ?", requestId))?.m ?? -1) + 1;
   const id = newId();
-  run(ctx.db,
+  await run(ctx.db,
     "INSERT INTO request_items(id, request_id, label, instructions, required, sort, allowed_formats, max_bytes) VALUES (?,?,?,?,?,?,?,?)",
     id, requestId, input.label.trim(), input.instructions?.trim() || null, input.required ? 1 : 0, sort,
     cleanFormats(input.formats).join(","), LIMITS.maxFileBytes);
-  run(ctx.db, "UPDATE requests SET submitted_at = NULL WHERE id = ?", requestId);
-  logEvent(ctx, requestId, "julien", "item_added", { label: input.label.trim() }, id);
-  touch(ctx, requestId);
+  await run(ctx.db, "UPDATE requests SET submitted_at = NULL WHERE id = ?", requestId);
+  await logEvent(ctx, requestId, "julien", "item_added", { label: input.label.trim() }, id);
+  await touch(ctx, requestId);
   return id;
 }
 
 export async function removeItem(ctx: PortalContext, admin: AdminSession | null, itemId: string) {
   assertAdmin(admin);
-  const item = getItem(ctx, itemId);
-  const req = getRequest(ctx, item.request_id);
+  const item = await getItem(ctx, itemId);
+  const req = await getRequest(ctx, item.request_id);
   if (req.closed_at) throw new PortalError("closed");
-  const files = all<FileRow>(ctx.db, "SELECT * FROM files WHERE item_id = ? AND deleted_at IS NULL", itemId);
+  const files = await all<FileRow>(ctx.db, "SELECT * FROM files WHERE item_id = ? AND deleted_at IS NULL", itemId);
   for (const f of files) await deleteFileRecord(ctx, f);
-  run(ctx.db, "DELETE FROM request_items WHERE id = ?", itemId);
-  logEvent(ctx, req.id, "julien", "item_removed", { label: item.label });
-  touch(ctx, req.id);
+  await run(ctx.db, "DELETE FROM request_items WHERE id = ?", itemId);
+  await logEvent(ctx, req.id, "julien", "item_removed", { label: item.label });
+  await touch(ctx, req.id);
 }
 
-export function setItemRequired(ctx: PortalContext, admin: AdminSession | null, itemId: string, required: boolean) {
+export async function setItemRequired(ctx: PortalContext, admin: AdminSession | null, itemId: string, required: boolean) {
   assertAdmin(admin);
-  const item = getItem(ctx, itemId);
-  run(ctx.db, "UPDATE request_items SET required = ? WHERE id = ?", required ? 1 : 0, itemId);
-  touch(ctx, item.request_id);
+  const item = await getItem(ctx, itemId);
+  await run(ctx.db, "UPDATE request_items SET required = ? WHERE id = ?", required ? 1 : 0, itemId);
+  await touch(ctx, item.request_id);
 }
 
 // ───────────────────────── Clôture, relances, suppression ─────────────────────────
 
-export function closeRequest(ctx: PortalContext, admin: AdminSession | null, requestId: string) {
+export async function closeRequest(ctx: PortalContext, admin: AdminSession | null, requestId: string) {
   assertAdmin(admin);
-  getRequest(ctx, requestId);
-  run(ctx.db, "UPDATE requests SET closed_at = ? WHERE id = ?", iso(ctx), requestId);
-  logEvent(ctx, requestId, "julien", "request_closed");
-  touch(ctx, requestId);
+  await getRequest(ctx, requestId);
+  await run(ctx.db, "UPDATE requests SET closed_at = ? WHERE id = ?", iso(ctx), requestId);
+  await logEvent(ctx, requestId, "julien", "request_closed");
+  await touch(ctx, requestId);
 }
 
-export function reopenRequest(ctx: PortalContext, admin: AdminSession | null, requestId: string) {
+export async function reopenRequest(ctx: PortalContext, admin: AdminSession | null, requestId: string) {
   assertAdmin(admin);
-  run(ctx.db, "UPDATE requests SET closed_at = NULL WHERE id = ?", requestId);
-  logEvent(ctx, requestId, "julien", "request_reopened");
-  touch(ctx, requestId);
+  await run(ctx.db, "UPDATE requests SET closed_at = NULL WHERE id = ?", requestId);
+  await logEvent(ctx, requestId, "julien", "request_reopened");
+  await touch(ctx, requestId);
 }
 
-export function prepareReminder(ctx: PortalContext, admin: AdminSession | null, requestId: string) {
+export async function prepareReminder(ctx: PortalContext, admin: AdminSession | null, requestId: string) {
   assertAdmin(admin);
-  const d = getRequestDetail(ctx, admin, requestId);
-  const link = getActiveLink(ctx, admin, requestId);
+  const d = await getRequestDetail(ctx, admin, requestId);
+  const link = await getActiveLink(ctx, admin, requestId);
   const msg = buildReminder({
     firstName: firstName(d.client.full_name),
     insuranceLabel: d.insuranceName,
@@ -593,25 +594,25 @@ export function prepareReminder(ctx: PortalContext, admin: AdminSession | null, 
 }
 
 /** Historique : on note qu'une relance a été préparée/envoyée (aucun envoi automatique n'est fait ici). */
-export function logReminder(ctx: PortalContext, admin: AdminSession | null, requestId: string, channel: "copie" | "email" | "whatsapp") {
+export async function logReminder(ctx: PortalContext, admin: AdminSession | null, requestId: string, channel: "copie" | "email" | "whatsapp") {
   assertAdmin(admin);
-  const d = getRequestDetail(ctx, admin, requestId);
-  run(ctx.db, "INSERT INTO reminders(id, request_id, channel, missing_count, created_at) VALUES (?,?,?,?,?)",
+  const d = await getRequestDetail(ctx, admin, requestId);
+  await run(ctx.db, "INSERT INTO reminders(id, request_id, channel, missing_count, created_at) VALUES (?,?,?,?,?)",
     newId(), requestId, channel, d.progress.missing.length + d.progress.toReplace.length, iso(ctx));
-  logEvent(ctx, requestId, "julien", "reminder_logged", { channel });
-  touch(ctx, requestId);
+  await logEvent(ctx, requestId, "julien", "reminder_logged", { channel });
+  await touch(ctx, requestId);
 }
 
 export async function deleteRequestPermanently(ctx: PortalContext, admin: AdminSession | null, requestId: string) {
   assertAdmin(admin);
-  getRequest(ctx, requestId);
-  const files = all<FileRow>(ctx.db, "SELECT * FROM files WHERE request_id = ?", requestId);
+  await getRequest(ctx, requestId);
+  const files = await all<FileRow>(ctx.db, "SELECT * FROM files WHERE request_id = ?", requestId);
   for (const f of files) await ctx.storage.remove(f.storage_key);
-  for (const u of all<{ id: string }>(ctx.db, "SELECT id FROM uploads WHERE request_id = ? AND consumed_at IS NULL", requestId))
+  for (const u of await all<{ id: string }>(ctx.db, "SELECT id FROM uploads WHERE request_id = ? AND consumed_at IS NULL", requestId))
     await ctx.storage.dropQuarantine(u.id);
-  tx(ctx.db, () => {
-    run(ctx.db, "DELETE FROM requests WHERE id = ?", requestId);
-    run(ctx.db, "INSERT INTO audit_log(id, at, actor, action, request_ref) VALUES (?,?,?,?,?)", newId(), iso(ctx), admin.userId, "request_deleted", requestId);
+  await tx(ctx.db, async () => {
+    await run(ctx.db, "DELETE FROM requests WHERE id = ?", requestId);
+    await run(ctx.db, "INSERT INTO audit_log(id, at, actor, action, request_ref) VALUES (?,?,?,?,?)", newId(), iso(ctx), admin.userId, "request_deleted", requestId);
   });
 }
 
@@ -620,7 +621,7 @@ export async function purgeClosedRequests(ctx: PortalContext, admin: AdminSessio
   assertAdmin(admin);
   if (!(olderThanDays >= 1)) throw new PortalError("invalid_input");
   const limit = new Date(ctx.now().getTime() - olderThanDays * 86_400_000).toISOString();
-  const ids = all<{ id: string }>(ctx.db, "SELECT id FROM requests WHERE closed_at IS NOT NULL AND closed_at < ?", limit);
+  const ids = await all<{ id: string }>(ctx.db, "SELECT id FROM requests WHERE closed_at IS NOT NULL AND closed_at < ?", limit);
   for (const { id } of ids) await deleteRequestPermanently(ctx, admin, id);
   return ids.length;
 }
@@ -629,11 +630,11 @@ export async function purgeClosedRequests(ctx: PortalContext, admin: AdminSessio
 
 export async function openFileForAdmin(ctx: PortalContext, admin: AdminSession | null, fileId: string) {
   assertAdmin(admin);
-  const f = get<FileRow>(ctx.db, "SELECT * FROM files WHERE id = ? AND deleted_at IS NULL", fileId);
+  const f = await get<FileRow>(ctx.db, "SELECT * FROM files WHERE id = ? AND deleted_at IS NULL", fileId);
   if (!f) throw new PortalError("not_found");
   if (f.scan_status !== "clean") throw new PortalError("forbidden_format");
   const opened = await ctx.storage.open(f.storage_key);
-  logEvent(ctx, f.request_id, "julien", "file_downloaded", { fileId: f.id }, f.item_id);
+  await logEvent(ctx, f.request_id, "julien", "file_downloaded", { fileId: f.id }, f.item_id);
   return { ...opened, name: f.original_name, type: f.detected_type, size: f.size };
 }
 

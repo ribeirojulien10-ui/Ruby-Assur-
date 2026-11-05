@@ -14,7 +14,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     const { token } = await params;
     const body = (await req.json().catch(() => null)) as { values?: Record<string, unknown> } | null;
     if (!body?.values || typeof body.values !== "object") return json({ error: "Demande invalide.", code: "invalid_input" }, 400);
-    saveInfo(defaultContext(), token, body.values);
+    await saveInfo(await defaultContext(), token, body.values);
     return json({ ok: true });
   } catch (e) {
     return failure(e);

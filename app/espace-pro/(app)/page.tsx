@@ -13,9 +13,9 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 
 export default async function DashboardPage() {
   const admin = await requireAdmin();
-  const ctx = defaultContext();
-  const d = dashboard(ctx, admin);
-  const demo = (get<{ c: number }>(ctx.db, "SELECT COUNT(*) c FROM requests WHERE is_demo = 1")?.c ?? 0) > 0;
+  const ctx = await defaultContext();
+  const d = await dashboard(ctx, admin);
+  const demo = ((await get<{ c: number }>(ctx.db, "SELECT COUNT(*) c FROM requests WHERE is_demo = 1"))?.c ?? 0) > 0;
 
   const cards = [
     { href: "/espace-pro/dossiers?status=incomplete", n: d.counts.incomplete, label: "En attente du client", hint: "Pièces ou informations manquantes", icon: CircleDashed },

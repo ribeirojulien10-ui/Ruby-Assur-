@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { all, get, run } from "@/lib/portal/db";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -32,8 +33,8 @@ let requestId: string;
 beforeAll(async () => {
   const { defaultContext } = await import("@/lib/portal/context");
   const { createRequest } = await import("@/lib/portal/admin");
-  ctx = defaultContext();
-  const r = createRequest(ctx, admin, {
+  ctx = await defaultContext();
+  const r = await createRequest(ctx, admin, {
     newClient: { fullName: "Client Fictif Routes" },
     insuranceSlug: "assurance-auto-moto",
     items: [{ label: "Permis", required: true }],
@@ -41,7 +42,7 @@ beforeAll(async () => {
   });
   token = r.token;
   requestId = r.id;
-  itemId = (ctx.db.prepare("SELECT id FROM request_items WHERE request_id = ?").get(r.id) as { id: string }).id;
+  itemId = ((await get(ctx.db, "SELECT id FROM request_items WHERE request_id = ?", r.id)) as { id: string }).id;
 });
 
 beforeEach(async () => {
@@ -76,7 +77,7 @@ describe("Routes client (liens)", () => {
       params({ token }),
     );
     expect(doneRes.status).toBe(200);
-    expect((ctx.db.prepare("SELECT state FROM request_items WHERE id = ?").get(itemId) as { state: string }).state).toBe("received");
+    expect(((await get(ctx.db, "SELECT state FROM request_items WHERE id = ?", itemId)) as { state: string }).state).toBe("received");
   });
 
   it("toutes les réponses sont privées : pas de cache, pas d'indexation, pas de Referer", async () => {
@@ -123,8 +124,8 @@ describe("Routes client (liens)", () => {
 
 describe("Route de téléchargement (Julien uniquement)", () => {
   let fileId: string;
-  beforeAll(() => {
-    fileId = (ctx.db.prepare("SELECT id FROM files WHERE request_id = ?").get(requestId) as { id: string }).id;
+  beforeAll(async () => {
+    fileId = ((await get(ctx.db, "SELECT id FROM files WHERE request_id = ?", requestId)) as { id: string }).id;
   });
 
   it("refuse sans session (401)", async () => {
@@ -189,7 +190,7 @@ describe("Notifications", () => {
 
   it("activées : un message générique, sans nom de client ni document, uniquement vers l'adresse de Julien", async () => {
     const { deliverOutbox } = await import("@/lib/portal/notify");
-    ctx.db.prepare("INSERT INTO outbox(id, kind, request_ref, created_at) VALUES (?,?,?,?)").run("o1", "request_complete", requestId, new Date().toISOString());
+    await run(ctx.db, "INSERT INTO outbox(id, kind, request_ref, created_at) VALUES (?,?,?,?)", "o1", "request_complete", requestId, new Date().toISOString());
     process.env.PORTAL_NOTIFY_ENABLED = "true";
     process.env.PORTAL_NOTIFY_TO = "julien@example.invalid";
     try {
@@ -211,12 +212,12 @@ describe("Notifications", () => {
 
   it("un échec d'envoi n'interrompt rien et est consigné sans donnée sensible", async () => {
     const { deliverOutbox } = await import("@/lib/portal/notify");
-    ctx.db.prepare("INSERT INTO outbox(id, kind, request_ref, created_at) VALUES (?,?,?,?)").run("o2", "request_complete", requestId, new Date().toISOString());
+    await run(ctx.db, "INSERT INTO outbox(id, kind, request_ref, created_at) VALUES (?,?,?,?)", "o2", "request_complete", requestId, new Date().toISOString());
     process.env.PORTAL_NOTIFY_ENABLED = "true";
     process.env.PORTAL_NOTIFY_TO = "julien@example.invalid";
     try {
       await expect(deliverOutbox(ctx, async () => { throw new Error("service indisponible"); })).resolves.toBeDefined();
-      expect((ctx.db.prepare("SELECT error FROM outbox WHERE id = 'o2'").get() as { error: string }).error).toContain("indisponible");
+      expect(((await get(ctx.db, "SELECT error FROM outbox WHERE id = 'o2'")) as { error: string }).error).toContain("indisponible");
     } finally {
       delete process.env.PORTAL_NOTIFY_ENABLED;
       delete process.env.PORTAL_NOTIFY_TO;

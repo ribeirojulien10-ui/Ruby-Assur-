@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import type { PortalContext } from "@/lib/portal/context";
-import { openDatabase } from "@/lib/portal/db";
+import { all, openDatabase } from "@/lib/portal/db";
 import { LocalStorage } from "@/lib/portal/storage";
 import { completeUpload, createUploadIntent, receiveUpload } from "@/lib/portal/client";
 import { createRequest, type CreateRequestInput } from "@/lib/portal/admin";
@@ -59,13 +59,11 @@ export function newRequest(ctx: TestCtx, over: Partial<CreateRequestInput> = {})
 }
 
 export const itemsOf = (ctx: TestCtx, requestId: string) =>
-  ctx.db.prepare("SELECT * FROM request_items WHERE request_id = ? ORDER BY sort").all(requestId) as unknown as {
-    id: string; label: string; state: string; required: number;
-  }[];
+  all<{ id: string; label: string; state: string; required: number }>(ctx.db, "SELECT * FROM request_items WHERE request_id = ? ORDER BY sort", requestId);
 
 /** Parcours complet : intention → envoi → validation. */
 export async function upload(ctx: TestCtx, token: string, itemId: string, name: string, content: Buffer) {
-  const intent = createUploadIntent(ctx, token, { itemId, fileName: name, size: content.length });
+  const intent = await createUploadIntent(ctx, token, { itemId, fileName: name, size: content.length });
   await receiveUpload(ctx, intent.uploadToken, toStream(content));
-  return completeUpload(ctx, token, intent.uploadId);
+  return await completeUpload(ctx, token, intent.uploadId);
 }

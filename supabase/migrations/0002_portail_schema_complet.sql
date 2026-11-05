@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS templates(
 
 CREATE TABLE IF NOT EXISTS template_items(
   id TEXT PRIMARY KEY,
+  rowid BIGINT GENERATED ALWAYS AS IDENTITY,  -- ordre d\'insertion (équivalent du rowid SQLite)
   template_id TEXT NOT NULL REFERENCES templates(id) ON DELETE CASCADE,
   label TEXT NOT NULL,
   instructions TEXT,
@@ -65,6 +66,7 @@ CREATE TABLE IF NOT EXISTS requests(
 
 CREATE TABLE IF NOT EXISTS request_items(
   id TEXT PRIMARY KEY,
+  rowid BIGINT GENERATED ALWAYS AS IDENTITY,  -- ordre d\'insertion (équivalent du rowid SQLite)
   request_id TEXT NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
   label TEXT NOT NULL,
   instructions TEXT,
@@ -84,6 +86,7 @@ CREATE TABLE IF NOT EXISTS request_items(
 
 CREATE TABLE IF NOT EXISTS files(
   id TEXT PRIMARY KEY,
+  rowid BIGINT GENERATED ALWAYS AS IDENTITY,  -- ordre d\'insertion (équivalent du rowid SQLite)
   request_id TEXT NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
   item_id TEXT NOT NULL REFERENCES request_items(id) ON DELETE CASCADE,
   storage_key TEXT NOT NULL UNIQUE,
@@ -113,6 +116,7 @@ CREATE TABLE IF NOT EXISTS uploads(
 
 CREATE TABLE IF NOT EXISTS events(
   id TEXT PRIMARY KEY,
+  rowid BIGINT GENERATED ALWAYS AS IDENTITY,  -- ordre d\'insertion (équivalent du rowid SQLite)
   request_id TEXT NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
   item_id TEXT,
   actor TEXT NOT NULL,

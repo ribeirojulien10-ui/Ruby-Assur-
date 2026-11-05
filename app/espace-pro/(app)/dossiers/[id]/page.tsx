@@ -22,17 +22,17 @@ export const metadata: Metadata = { title: "Dossier" };
 export default async function DossierPage({ params }: { params: Promise<{ id: string }> }) {
   const admin = await requireAdmin();
   const { id } = await params;
-  const ctx = defaultContext();
+  const ctx = await defaultContext();
   let d;
   try {
-    d = getRequestDetail(ctx, admin, id);
+    d = await getRequestDetail(ctx, admin, id);
   } catch (e) {
     if (e instanceof PortalError && e.code === "not_found") notFound();
     throw e;
   }
   const closed = d.status === "closed";
-  const link = getActiveLink(ctx, admin, id);
-  const reminder = prepareReminder(ctx, admin, id);
+  const link = await getActiveLink(ctx, admin, id);
+  const reminder = await prepareReminder(ctx, admin, id);
   const applicable = d.items.filter((i) => i.applicable);
   const hidden = d.items.filter((i) => !i.applicable);
   const previewable = new Set(["pdf", "jpeg", "png", "webp"]);

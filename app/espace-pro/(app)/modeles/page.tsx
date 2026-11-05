@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Modèles de documents" };
 
 export default async function TemplatesPage() {
   const admin = await requireAdmin();
-  const templates = listTemplates(defaultContext(), admin);
+  const templates = await listTemplates(await defaultContext(), admin);
   const insurances = products.map((p) => ({ slug: p.slug, name: p.name }));
   return (
     <>

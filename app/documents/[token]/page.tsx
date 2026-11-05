@@ -21,8 +21,8 @@ function Notice({ icon, title, children }: { icon: React.ReactNode; title: strin
 
 export default async function ClientDocumentsPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const ctx = defaultContext();
-  const access = resolveToken(ctx, token);
+  const ctx = await defaultContext();
+  const access = await resolveToken(ctx, token);
 
   // Les messages ne révèlent rien du dossier : un lien invalide ou révoqué reçoit le même message.
   if (access.state === "expired")
@@ -44,5 +44,5 @@ export default async function ClientDocumentsPage({ params }: { params: Promise<
       </Notice>
     );
 
-  return <ClientPortal token={token} initial={getClientView(ctx, token)} />;
+  return <ClientPortal token={token} initial={await getClientView(ctx, token)} />;
 }

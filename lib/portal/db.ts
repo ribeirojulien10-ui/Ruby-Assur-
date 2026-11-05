@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { AsyncLocalStorage } from "node:async_hooks";
 import type { DatabaseSync } from "node:sqlite";
+import type { Pool, PoolClient } from "pg";
 import { dataDir } from "./config";
 
 /**
@@ -156,58 +158,151 @@ CREATE INDEX IF NOT EXISTS idx_events_request ON events(request_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_uploads_request ON uploads(request_id);
 `;
 
-export type Db = DatabaseSync;
+/**
+ * Couche base de données ASYNCHRONE à deux pilotes :
+ *  - SQLite (node:sqlite) : développement local et tests ;
+ *  - PostgreSQL (Supabase) : production, activé par la variable DATABASE_URL.
+ * Le SQL reste le même (placeholders « ? » convertis en $1, $2… pour PostgreSQL).
+ */
+export interface Db {
+  dialect: "sqlite" | "pg";
+  query<T>(sql: string, params: unknown[]): Promise<T[]>;
+  exec(sql: string, params: unknown[]): Promise<void>;
+  transaction<T>(fn: () => Promise<T>): Promise<T>;
+}
 
-/** Migration légère : ajoute une colonne si elle manque (bases locales créées avant son introduction). */
-function addColumnIfMissing(db: Db, table: string, column: string, ddl: string) {
+// ── SQLite ──
+function addColumnIfMissing(db: DatabaseSync, table: string, column: string, ddl: string) {
   const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
   if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`);
 }
 
-export function openDatabase(file: string): Db {
+export class SqliteDb implements Db {
+  dialect = "sqlite" as const;
+  private queue: Promise<unknown> = Promise.resolve();
+  private txStore = new AsyncLocalStorage<boolean>();
+  constructor(readonly raw: DatabaseSync) {}
+  async query<T>(sql: string, params: unknown[]): Promise<T[]> {
+    return (this.raw.prepare(sql).all(...(params as never[])) as unknown[]).map((r) => ({ ...(r as object) }) as T);
+  }
+  async exec(sql: string, params: unknown[]): Promise<void> {
+    this.raw.prepare(sql).run(...(params as never[]));
+  }
+  async transaction<T>(fn: () => Promise<T>): Promise<T> {
+    if (this.txStore.getStore()) return fn(); // transaction imbriquée : on réutilise l'externe
+    // Les transactions sont sérialisées : une seule connexion, donc une seule transaction à la fois.
+    const run = async () =>
+      this.txStore.run(true, async () => {
+        this.raw.exec("BEGIN IMMEDIATE");
+        try {
+          const out = await fn();
+          this.raw.exec("COMMIT");
+          return out;
+        } catch (e) {
+          this.raw.exec("ROLLBACK");
+          throw e;
+        }
+      });
+    const next = this.queue.then(run, run);
+    this.queue = next.catch(() => undefined);
+    return next;
+  }
+}
+
+export function openDatabase(file: string): SqliteDb {
   if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  // Chargement paresseux : le module n'est lu que si le portail est réellement utilisé
-  // (évite tout échec au build ou en production quand le portail est désactivé).
+  // Chargement paresseux : le module n'est lu que si le portail est réellement utilisé.
   const { DatabaseSync: Sqlite } = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
   const db = new Sqlite(file);
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec("PRAGMA busy_timeout = 5000;");
   db.exec(SCHEMA);
-  // v2 : informations à saisir par le client (champs définis par le modèle, valeurs saisies sur la demande)
   addColumnIfMissing(db, "templates", "fields", "TEXT NOT NULL DEFAULT '[]'");
   addColumnIfMissing(db, "requests", "fields", "TEXT NOT NULL DEFAULT '[]'");
   addColumnIfMissing(db, "requests", "info", "TEXT NOT NULL DEFAULT '{}'");
-  return db;
+  return new SqliteDb(db);
 }
 
-// Une seule connexion par processus (résiste au rechargement à chaud de Next en développement).
-const g = globalThis as unknown as { __rubyPortalDb?: Db };
+// ── PostgreSQL (Supabase) ──
+class PgDb implements Db {
+  dialect = "pg" as const;
+  private txStore = new AsyncLocalStorage<PoolClient>();
+  constructor(private pool: Pool) {}
+  private convert(sql: string) {
+    let i = 0;
+    return sql.replace(/\?/g, () => `$${++i}`);
+  }
+  async query<T>(sql: string, params: unknown[]): Promise<T[]> {
+    const c = this.txStore.getStore();
+    const r = await (c ?? this.pool).query(this.convert(sql), params as never[]);
+    return r.rows as T[];
+  }
+  async exec(sql: string, params: unknown[]): Promise<void> {
+    await this.query(sql, params);
+  }
+  async transaction<T>(fn: () => Promise<T>): Promise<T> {
+    if (this.txStore.getStore()) return fn();
+    const client = await this.pool.connect();
+    try {
+      await client.query("BEGIN");
+      const out = await this.txStore.run(client, fn);
+      await client.query("COMMIT");
+      return out;
+    } catch (e) {
+      await client.query("ROLLBACK").catch(() => undefined);
+      throw e;
+    } finally {
+      client.release();
+    }
+  }
+}
 
-export function getDb(): Db {
-  if (!g.__rubyPortalDb) g.__rubyPortalDb = openDatabase(path.join(dataDir(), "portal.sqlite"));
+export async function openPostgres(connectionString: string): Promise<Db> {
+  const pg = await import("pg");
+  // Les entiers 64 bits (tailles de fichiers) sont renvoyés en nombres.
+  pg.types.setTypeParser(20, (v: string) => Number(v)); // bigint (COUNT, tailles)
+  pg.types.setTypeParser(1700, (v: string) => Number(v)); // numeric (SUM)
+  const ca = process.env.PORTAL_DB_CA;
+  const pool = new pg.Pool({
+    connectionString,
+    max: 3,
+    idleTimeoutMillis: 10_000,
+    ssl: ca ? { ca } : { rejectUnauthorized: false },
+  });
+  return new PgDb(pool);
+}
+
+const g = globalThis as unknown as { __rubyPortalDb?: Promise<Db>; __rubySqlite?: SqliteDb; __rubyAuthPool?: Pool };
+
+function sqliteSingleton(): SqliteDb {
+  if (!g.__rubySqlite) g.__rubySqlite = openDatabase(path.join(dataDir(), "portal.sqlite"));
+  return g.__rubySqlite;
+}
+
+/** Une seule connexion (ou un seul pool) par processus. */
+export function getDb(): Promise<Db> {
+  if (!g.__rubyPortalDb) {
+    g.__rubyPortalDb = process.env.DATABASE_URL ? openPostgres(process.env.DATABASE_URL) : Promise.resolve(sqliteSingleton());
+  }
   return g.__rubyPortalDb;
 }
 
-/** Utilitaires de requête : renvoient des objets simples (compatibles avec les composants React). */
-export function all<T>(db: Db, sql: string, ...params: unknown[]): T[] {
-  return (db.prepare(sql).all(...(params as never[])) as unknown[]).map((r) => ({ ...(r as object) }) as T);
-}
-export function get<T>(db: Db, sql: string, ...params: unknown[]): T | undefined {
-  const r = db.prepare(sql).get(...(params as never[]));
-  return r ? ({ ...(r as object) } as T) : undefined;
-}
-export function run(db: Db, sql: string, ...params: unknown[]) {
-  return db.prepare(sql).run(...(params as never[]));
-}
-export function tx<T>(db: Db, fn: () => T): T {
-  db.exec("BEGIN IMMEDIATE");
-  try {
-    const out = fn();
-    db.exec("COMMIT");
-    return out;
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
+/** Base fournie à Better Auth (qui gère ses propres tables) : pool PostgreSQL en production, SQLite en local. */
+export function authDatabase(): DatabaseSync | Pool {
+  if (!process.env.DATABASE_URL) return sqliteSingleton().raw;
+  if (!g.__rubyAuthPool) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { Pool: PgPool } = require("pg") as typeof import("pg");
+    const ca = process.env.PORTAL_DB_CA;
+    g.__rubyAuthPool = new PgPool({ connectionString: process.env.DATABASE_URL, max: 2, idleTimeoutMillis: 10_000, ssl: ca ? { ca } : { rejectUnauthorized: false } });
   }
+  return g.__rubyAuthPool;
 }
+
+export const all = <T>(db: Db, sql: string, ...params: unknown[]): Promise<T[]> => db.query<T>(sql, params);
+export async function get<T>(db: Db, sql: string, ...params: unknown[]): Promise<T | undefined> {
+  return (await db.query<T>(sql, params))[0];
+}
+export const run = (db: Db, sql: string, ...params: unknown[]): Promise<void> => db.exec(sql, params);
+export const tx = <T>(db: Db, fn: () => Promise<T>): Promise<T> => db.transaction(fn);

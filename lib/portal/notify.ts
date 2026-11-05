@@ -28,7 +28,7 @@ export async function deliverOutbox(ctx: PortalContext, send: Sender = resendSen
   if (process.env.PORTAL_NOTIFY_ENABLED !== "true") return { sent: 0, skipped: true };
   const to = process.env.PORTAL_NOTIFY_TO;
   if (!to) return { sent: 0, skipped: true };
-  const pending = all<{ id: string; kind: string; request_ref: string }>(
+  const pending = await all<{ id: string; kind: string; request_ref: string }>(
     ctx.db,
     "SELECT id, kind, request_ref FROM outbox WHERE sent_at IS NULL AND error IS NULL ORDER BY created_at",
   );
@@ -40,10 +40,10 @@ export async function deliverOutbox(ctx: PortalContext, send: Sender = resendSen
         subject: "Ruby Assur' — un dossier est prêt à être examiné",
         text: `Un dossier est prêt à être examiné.\n\nOuvrez votre espace professionnel (connexion requise) :\n${ctx.baseUrl.replace(/\/$/, "")}/espace-pro/dossiers/${n.request_ref}\n`,
       });
-      run(ctx.db, "UPDATE outbox SET sent_at = ? WHERE id = ?", iso(ctx), n.id);
+      await run(ctx.db, "UPDATE outbox SET sent_at = ? WHERE id = ?", iso(ctx), n.id);
       sent++;
     } catch (e) {
-      run(ctx.db, "UPDATE outbox SET error = ? WHERE id = ?", String((e as Error).message).slice(0, 200), n.id);
+      await run(ctx.db, "UPDATE outbox SET error = ? WHERE id = ?", String((e as Error).message).slice(0, 200), n.id);
     }
   }
   return { sent, skipped: false };

@@ -16,7 +16,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ uploadTo
   if (limited) return limited;
   try {
     const { uploadToken } = await params;
-    await receiveUpload(defaultContext(), uploadToken, req.body);
+    await receiveUpload(await defaultContext(), uploadToken, req.body);
     return json({ ok: true });
   } catch (e) {
     return failure(e);

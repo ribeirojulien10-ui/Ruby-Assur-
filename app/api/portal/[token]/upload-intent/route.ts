@@ -15,9 +15,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     const body = (await req.json().catch(() => null)) as { itemId?: string; fileName?: string; size?: number } | null;
     if (!body || typeof body.itemId !== "string" || typeof body.fileName !== "string" || typeof body.size !== "number")
       return json({ error: "Demande invalide.", code: "invalid_input" }, 400);
-    const ctx = defaultContext();
-    void cleanupExpiredUploads(ctx);
-    const intent = createUploadIntent(ctx, token, { itemId: body.itemId, fileName: body.fileName, size: body.size });
+    const ctx = await defaultContext();
+    void await cleanupExpiredUploads(ctx);
+    const intent = await createUploadIntent(ctx, token, { itemId: body.itemId, fileName: body.fileName, size: body.size });
     return json({
       uploadId: intent.uploadId,
       // En production (Supabase), ce serait l'URL signée du stockage privé : le fichier n'ayant pas à transiter par Vercel.

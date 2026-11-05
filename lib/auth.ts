@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 import { nextCookies } from "better-auth/next-js";
-import { getDb } from "@/lib/portal/db";
+import { authDatabase } from "@/lib/portal/db";
 
 /**
  * Authentification de Julien (espace professionnel) — Better Auth, bibliothèque dédiée et éprouvée.
@@ -15,7 +15,7 @@ export function buildAuth(opts: { allowSignUp?: boolean } = {}) {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret || secret.length < 32) throw new Error("BETTER_AUTH_SECRET manquant ou trop court (32 caractères minimum).");
   return betterAuth({
-    database: getDb(),
+    database: authDatabase(),
     secret,
     baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
     emailAndPassword: {

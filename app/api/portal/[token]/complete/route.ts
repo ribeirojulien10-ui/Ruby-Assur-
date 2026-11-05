@@ -15,7 +15,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     const { token } = await params;
     const body = (await req.json().catch(() => null)) as { uploadId?: string } | null;
     if (!body || typeof body.uploadId !== "string") return json({ error: "Demande invalide.", code: "invalid_input" }, 400);
-    const ctx = defaultContext();
+    const ctx = await defaultContext();
     const result = await completeUpload(ctx, token, body.uploadId);
     // Notification à Julien (désactivée par défaut) : au mieux, sans bloquer ni échouer la réponse.
     if (result.completed) void deliverOutbox(ctx).catch(() => undefined);

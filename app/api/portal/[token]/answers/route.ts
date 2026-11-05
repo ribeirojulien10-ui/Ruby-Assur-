@@ -13,7 +13,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     const { token } = await params;
     const body = (await req.json().catch(() => null)) as { answers?: Record<string, string> } | null;
     if (!body?.answers || typeof body.answers !== "object") return json({ error: "Demande invalide.", code: "invalid_input" }, 400);
-    saveAnswers(defaultContext(), token, body.answers);
+    await saveAnswers(await defaultContext(), token, body.answers);
     return json({ ok: true });
   } catch (e) {
     return failure(e);

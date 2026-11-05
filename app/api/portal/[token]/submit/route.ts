@@ -12,7 +12,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (limited) return limited;
   try {
     const { token } = await params;
-    const status = submitRequest(defaultContext(), token);
+    const status = await submitRequest(await defaultContext(), token);
     return json({ ok: true, status });
   } catch (e) {
     return failure(e);

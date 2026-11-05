@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: "Nouvelle demande" };
 
 export default async function NewRequestPage() {
   const admin = await requireAdmin();
-  const ctx = defaultContext();
-  const templates = listTemplates(ctx, admin);
-  const clients = listClients(ctx, admin).map((c) => ({ id: c.id, full_name: c.full_name, email: c.email, phone: c.phone }));
+  const ctx = await defaultContext();
+  const templates = await listTemplates(ctx, admin);
+  const clients = (await listClients(ctx, admin)).map((c) => ({ id: c.id, full_name: c.full_name, email: c.email, phone: c.phone }));
   return (
     <>
       <p className="eyebrow">Nouvelle demande</p>
