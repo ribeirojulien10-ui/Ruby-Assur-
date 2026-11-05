@@ -52,7 +52,7 @@ function fail(e: unknown): { ok: false; error: string } {
 
 // ───────────── Connexion / déconnexion ─────────────
 
-export async function loginAction(_prev: { error?: string } | undefined, formData: FormData): Promise<{ error?: string }> {
+export async function loginAction(_prev: { error?: string; step?: "code" } | undefined, formData: FormData): Promise<{ error?: string; step?: "code" }> {
   if (!portalEnabled()) redirect("/");
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
@@ -63,16 +63,34 @@ export async function loginAction(_prev: { error?: string } | undefined, formDat
   }
   try {
     await authReady();
-    (await getAuth()).api.signInEmail({ body: { email, password }, headers: h });
+    const r = (await getAuth().api.signInEmail({ body: { email, password }, headers: h })) as { twoFactorRedirect?: boolean } | null;
+    // Double authentification activée : le mot de passe est bon, il reste à saisir le code de l'application.
+    if (r && r.twoFactorRedirect) return { step: "code" };
   } catch {
     return { error: "Identifiants incorrects." }; // message volontairement identique, sans détail
   }
   redirect("/espace-pro");
 }
 
+/** Deuxième étape de la connexion : code à 6 chiffres de l'application d'authentification (ou code de secours). */
+export async function verifyCodeAction(_prev: { error?: string; step?: "code" } | undefined, formData: FormData): Promise<{ error?: string; step?: "code" }> {
+  if (!portalEnabled()) redirect("/");
+  const code = String(formData.get("code") ?? "").replace(/\s/g, "");
+  const h = await headers();
+  if (!rateLimit(`totp:${clientIp(h)}`, 8, 600_000)) return { step: "code", error: "Trop de tentatives. Réessayez dans quelques minutes." };
+  try {
+    await authReady();
+    if (/^\d{6}$/.test(code)) await getAuth().api.verifyTOTP({ body: { code }, headers: h });
+    else await getAuth().api.verifyBackupCode({ body: { code }, headers: h });
+  } catch {
+    return { step: "code", error: "Code incorrect ou expiré." };
+  }
+  redirect("/espace-pro");
+}
+
 export async function logoutAction() {
   await authReady();
-  (await getAuth()).api.signOut({ headers: await headers() }).catch(() => undefined);
+  await getAuth().api.signOut({ headers: await headers() }).catch(() => undefined);
   redirect("/espace-pro/connexion");
 }
 
