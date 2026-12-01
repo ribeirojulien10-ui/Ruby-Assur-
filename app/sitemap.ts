@@ -13,6 +13,7 @@ const staticRoutes = [
   "/professionnels",
   "/a-propos",
   "/contact",
+  "/avent",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
