@@ -31,7 +31,7 @@ export default function AventPage() {
           </p>
           {next && (
             <p className="mt-4 text-sm text-ink-muted">
-              Prochaine case : {dayLabel(next.n)} à minuit.
+              Prochaine case : {dayLabel(next.n)} à 13 h.
             </p>
           )}
         </div>
@@ -39,7 +39,7 @@ export default function AventPage() {
       <section>
         <div className="mx-auto w-full max-w-page px-gutter py-section">
           {published.length === 0 ? (
-            <p className="text-lead text-ink-soft">La première case ouvre le 1er décembre à minuit.</p>
+            <p className="text-lead text-ink-soft">La première case ouvre le 1er décembre à 13 h.</p>
           ) : (
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {published.map((d) => (
