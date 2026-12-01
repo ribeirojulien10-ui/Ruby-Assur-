@@ -1,4 +1,5 @@
 import { Analytics } from "@vercel/analytics/react";
+import { AdventNewsletter } from "@/components/AdventNewsletter";
 import { Chatbot } from "@/components/Chatbot";
 import { Footer } from "@/components/Footer";
 import { GoogleTag } from "@/components/GoogleTag";
@@ -21,6 +22,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <main id="contenu">{children}</main>
       <Footer />
       <WhatsAppButton />
+      <AdventNewsletter />
       <Chatbot />
       <Analytics />
       <GoogleTag />
