@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 const nav = [
   { href: "/espace-pro", label: "Tableau de bord" },
   { href: "/espace-pro/dossiers", label: "Dossiers" },
+  { href: "/espace-pro/crm", label: "CRM" },
   { href: "/espace-pro/modeles", label: "Modèles" },
 ];
 

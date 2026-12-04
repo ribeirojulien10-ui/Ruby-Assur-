@@ -151,6 +151,57 @@ CREATE TABLE IF NOT EXISTS audit_log(
   request_ref TEXT
 );
 
+-- CRM (courtage) : données issues des extranets des compagnies, saisies complémentaires de Julien.
+CREATE TABLE IF NOT EXISTS crm_clients(
+  id TEXT PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  email TEXT,
+  phone TEXT,
+  address TEXT,
+  notes TEXT,
+  source TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS crm_contracts(
+  id TEXT PRIMARY KEY,
+  client_id TEXT NOT NULL REFERENCES crm_clients(id) ON DELETE CASCADE,
+  company TEXT,
+  product TEXT,
+  branch TEXT,
+  formula TEXT,
+  risk TEXT,
+  payment_split TEXT,
+  status TEXT,
+  effect_date TEXT,
+  created_date TEXT,
+  due_date TEXT,
+  annual_premium REAL,
+  source TEXT NOT NULL,
+  in_last_import SMALLINT NOT NULL DEFAULT 1,
+  last_seen_at TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS crm_imports(
+  id TEXT PRIMARY KEY,
+  at TEXT NOT NULL,
+  actor TEXT NOT NULL,
+  source TEXT NOT NULL,
+  file_name TEXT NOT NULL,
+  rows_read INTEGER NOT NULL,
+  rows_skipped INTEGER NOT NULL,
+  contracts_new INTEGER NOT NULL,
+  contracts_updated INTEGER NOT NULL,
+  contracts_missing INTEGER NOT NULL,
+  clients_new INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_crm_contracts_client ON crm_contracts(client_id);
+CREATE INDEX IF NOT EXISTS idx_crm_contracts_due ON crm_contracts(due_date);
+
 CREATE INDEX IF NOT EXISTS idx_requests_client ON requests(client_id);
 CREATE INDEX IF NOT EXISTS idx_items_request ON request_items(request_id);
 CREATE INDEX IF NOT EXISTS idx_files_item ON files(item_id);
