@@ -80,7 +80,7 @@ function brilliantGeometry() {
 
 /** Gangue brute : un polyèdre irrégulier dont chaque face est un éclat qui peut s'envoler. */
 function crustGeometry() {
-  const base = new THREE.IcosahedronGeometry(1.22, 1);
+  const base = new THREE.IcosahedronGeometry(1.02, 1);
   const p = base.attributes.position as THREE.BufferAttribute;
   // Déformation cohérente par sommet (les sommets partagés restent joints quand la gangue est fermée)
   const seen = new Map<string, number>();

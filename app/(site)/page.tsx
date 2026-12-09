@@ -79,7 +79,7 @@ export default function Home() {
       <section
         id="assurances"
         aria-labelledby="protect-title"
-        data-ruby-state='{"m":{"x":0.6,"y":0.5,"scale":0.4,"tilt":0.7,"crust":1,"polish":1,"opacity":1},"d":{"x":0.6,"y":0.02,"scale":0.82,"tilt":0.6,"crust":1,"polish":1,"opacity":1}}'
+        data-ruby-state='{"m":{"x":0.74,"y":0.64,"scale":0.3,"tilt":0.7,"crust":1,"polish":1,"opacity":1},"d":{"x":0.6,"y":0.02,"scale":0.82,"tilt":0.6,"crust":1,"polish":1,"opacity":1}}'
         className="on-dark relative z-10 py-section text-white"
       >
         <div className="mx-auto w-full max-w-page px-gutter">
