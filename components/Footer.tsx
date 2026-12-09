@@ -3,13 +3,14 @@ import { ArrowUpRight, Facebook, Mail, MapPin, Phone } from "lucide-react";
 import { products } from "@/lib/products";
 import { CookieSettingsButton } from "./CookieSettingsButton";
 import { Logo } from "./Logo";
+import { DEMO_MODE, DEMO_NOTICE } from "@/lib/demo";
 
 const phone = process.env.NEXT_PUBLIC_PHONE ?? "0671551931";
 const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "contact@rubyassur.fr";
 const fmtPhone = (p: string) => p.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
 
-const col = "text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-champagne";
-const link = "block py-1.5 text-[0.95rem] text-white/70 transition hover:text-white";
+const col = "text-[0.95rem] font-semibold text-brass-light";
+const link = "flex min-h-[2.75rem] items-center text-[0.98rem] text-white/70 transition-colors hover:text-white lg:min-h-0 lg:py-1.5";
 
 export function Footer() {
   const part = products.filter((p) => p.audience === "particulier");
@@ -17,8 +18,8 @@ export function Footer() {
   return (
     <footer className="on-dark bg-night-950 text-white">
       <div className="mx-auto w-full max-w-page px-gutter pb-10 pt-section">
-        <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-4">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-3">
             <Logo tone="light" />
             <p className="mt-6 max-w-sm text-[0.95rem] leading-7 text-white/65">
               Courtier en assurances indépendant dans l&apos;Aisne, au service des particuliers et des professionnels dans toute la France.
@@ -33,7 +34,7 @@ export function Footer() {
             </a>
           </div>
 
-          <nav aria-label="Assurances particuliers" className="lg:col-span-2">
+          <nav aria-label="Assurances particuliers" className="lg:col-span-3">
             <p className={col}>Particuliers</p>
             <ul className="mt-4">
               {part.map((p) => (
@@ -74,18 +75,19 @@ export function Footer() {
                 </a>
               </li>
               <li className="flex items-center gap-2.5 py-1.5 text-[0.95rem] text-white/70">
-                <MapPin className="h-4 w-4 shrink-0 text-champagne" aria-hidden="true" /> Aisne · Toute la France
+                <MapPin className="h-4 w-4 shrink-0 text-champagne" aria-hidden="true" /> Dans l&apos;Aisne, et partout en France
               </li>
             </ul>
-            <Link href="/contact" className="btn-gold btn-sm mt-5">Demander un devis</Link>
+            <Link href="/contact" className="btn-primary btn-sm mt-5">Demander un devis</Link>
           </div>
         </div>
 
         <div className="mt-14 flex flex-col gap-6 border-t border-white/10 pt-8 text-[0.85rem] text-white/50 md:flex-row md:items-center md:justify-between">
           <p>
             © {new Date().getFullYear()} Ruby Assur&apos; — ORIAS 24007878 — SIREN 933 756 074 — Courtier en assurance, sans maniement de fonds.
+            {DEMO_MODE && <span className="mt-2 block text-ruby-glow">{DEMO_NOTICE} Proposition Ribeiro Studio.</span>}
           </p>
-          <nav aria-label="Informations légales" className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <nav aria-label="Informations légales" className="flex flex-wrap items-center gap-x-6 gap-y-1 [&>*]:min-h-[2.75rem] [&>*]:inline-flex [&>*]:items-center">
             <Link href="/mentions-legales" className="transition hover:text-white">Mentions légales</Link>
             <Link href="/politique-confidentialite" className="transition hover:text-white">Confidentialité</Link>
             <Link href="/reclamations" className="transition hover:text-white">Réclamations</Link>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Script from "next/script";
 import { ADS_ID, CONSENT_KEY, OPEN_CONSENT_EVENT } from "@/lib/ads";
+import { DEMO_MODE } from "@/lib/demo";
 
 type Choice = "granted" | "denied" | null;
 
@@ -38,17 +39,30 @@ function clearGoogleCookies() {
 export function GoogleTag() {
   const [choice, setChoice] = useState<Choice>(null);
   const [ready, setReady] = useState(false);
-  const [open, setOpen] = useState(false);
+  // Le bandeau est rendu dès le HTML serveur (premier affichage immédiat) ; un script en <head>
+  // le masque en CSS si un choix est déjà enregistré, puis l'état React prend le relais.
+  const [open, setOpen] = useState(true);
 
   useEffect(() => {
     const c = readChoice();
     setChoice(c);
     setOpen(c === null);
     setReady(true);
+    delete document.documentElement.dataset.consentSet;
     const reopen = () => setOpen(true);
     window.addEventListener(OPEN_CONSENT_EVENT, reopen);
     return () => window.removeEventListener(OPEN_CONSENT_EVENT, reopen);
   }, []);
+
+  // Un seul élément flottant à la fois : la barre de contact se retire tant que le bandeau est ouvert.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (ready && open) root.dataset.consentOpen = "true";
+    else delete root.dataset.consentOpen;
+    return () => {
+      delete root.dataset.consentOpen;
+    };
+  }, [ready, open]);
 
   function decide(value: "granted" | "denied") {
     const previous = choice;
@@ -67,7 +81,8 @@ export function GoogleTag() {
 
   return (
     <>
-      {ready && choice === "granted" && (
+      {/* PRÉVERSION : la balise publicitaire n'est jamais chargée en démonstration. */}
+      {!DEMO_MODE && ready && choice === "granted" && (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${ADS_ID}`} strategy="afterInteractive" />
           <Script id="google-ads-tag" strategy="afterInteractive">{`
@@ -80,31 +95,24 @@ export function GoogleTag() {
         </>
       )}
 
-      {ready && open && (
+      {open && (
         <div
           role="dialog"
           aria-label="Gestion des cookies"
-          className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-2xl border border-white/15 bg-navy p-5 text-white shadow-2xl sm:left-4 sm:right-auto sm:mx-0"
+          className="consent fixed inset-x-2 bottom-2 z-[70] mx-auto max-w-[26rem] rounded-lg bg-night-950 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5 text-white shadow-lift ring-1 ring-white/10 sm:inset-x-auto sm:left-5 sm:bottom-5"
         >
-          <p className="text-sm font-semibold">Cookies publicitaires</p>
-          <p className="mt-2 text-xs leading-6 text-white/75">
-            Avec votre accord, Ruby Assur&apos; utilise Google Ads pour mesurer l&apos;efficacité de ses annonces.
-            La mesure d&apos;audience du site, elle, ne dépose aucun cookie. Vous pouvez changer d&apos;avis à tout moment.{" "}
-            <a href="/politique-confidentialite" className="underline">En savoir plus</a>
+          <p className="text-[0.95rem] font-semibold">Cookies publicitaires</p>
+          <p className="mt-1.5 text-[0.84rem] leading-[1.45] text-white/75">
+            Avec votre accord, Google Ads mesure l&apos;efficacité de nos annonces. La mesure d&apos;audience du site, elle, ne dépose aucun cookie.{" "}
+            <a href="/politique-confidentialite" className="underline underline-offset-2">
+              En savoir plus
+            </a>
           </p>
-          <div className="mt-4 flex gap-3">
-            <button
-              type="button"
-              onClick={() => decide("denied")}
-              className="flex-1 rounded-xl border border-white/40 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white hover:text-navy"
-            >
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <button type="button" onClick={() => decide("denied")} className="btn btn-sm border border-white/35 text-white hover:bg-white hover:text-night">
               Refuser
             </button>
-            <button
-              type="button"
-              onClick={() => decide("granted")}
-              className="flex-1 rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-gold-light"
-            >
+            <button type="button" onClick={() => decide("granted")} className="btn btn-sm bg-white text-night hover:bg-stone">
               Accepter
             </button>
           </div>

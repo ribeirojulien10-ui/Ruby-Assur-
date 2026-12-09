@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { QuoteForm } from "@/components/QuoteForm";
 import { BookingButton } from "@/components/BookingEmbed";
-import { CalendarDays, Clock, Mail, Phone } from "lucide-react";
+import { Gem } from "@/components/Gem";
+import { Clock, Mail, Phone } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Contact — Demande de devis gratuit",
@@ -16,71 +17,59 @@ const fmtPhone = (p: string) => p.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
 
 function Row({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-4 border-t border-night/10 py-5 first:border-t-0 first:pt-0">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-night text-champagne" aria-hidden="true">{icon}</span>
-      <div>
-        <p className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-champagne-ink">{label}</p>
+    <div className="flex items-center gap-4 border-t border-night/10 py-4 first:border-t-0 first:pt-0">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-night text-brass-light" aria-hidden="true">{icon}</span>
+      <div className="min-w-0">
+        <p className="text-[0.88rem] text-ink-muted">{label}</p>
         <div className="mt-0.5 text-[1.05rem] font-semibold text-night">{children}</div>
       </div>
     </div>
   );
 }
 
+/** Contact v2 : le formulaire passe en premier sur mobile (c'est l'action de la page), les coordonnées ensuite. */
 export default function ContactPage() {
   return (
     <>
-      <section className="relative overflow-hidden bg-ivory">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-40 h-[32rem] w-[32rem] rounded-full border border-champagne/30" />
-        <div className="mx-auto w-full max-w-page px-gutter pb-14 pt-14 lg:pb-20 lg:pt-20">
+      <section className="on-dark vault-sky relative overflow-hidden text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-px right-[-14rem] top-10 hidden w-[34rem] rounded-t-[999px] border border-b-0 border-brass/25 md:block">
+          <Gem className="absolute left-1/2 top-0 h-9 w-9 -translate-x-1/2 -translate-y-1/2" />
+        </div>
+        <div className="relative mx-auto w-full max-w-page px-gutter pb-28 pt-10 sm:pb-32 lg:pt-16">
           <p className="eyebrow">Contact</p>
-          <h1 className="display mt-5 max-w-3xl text-display-lg text-night">
-            Demandez votre <em>devis gratuit</em>.
-          </h1>
-          <p className="mt-6 max-w-2xl text-lead text-ink-soft">
-            Décrivez votre besoin et Ruby Assur&apos; vous recontacte rapidement. Gratuit, sans engagement.
-          </p>
+          <h1 className="display mt-4 max-w-3xl text-display-lg text-white">Votre devis gratuit, en trois étapes.</h1>
+          <p className="mt-5 max-w-xl text-lead text-white/75">Décrivez votre besoin : Ruby Assur&apos; compare les offres et vous recontacte rapidement. Gratuit, sans engagement.</p>
         </div>
       </section>
 
-      <section className="section bg-paper">
-        <div className="mx-auto grid w-full max-w-page gap-12 px-gutter lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5">
-            <p className="eyebrow">Nos coordonnées</p>
-            <h2 className="display mt-4 text-display-sm text-night">Ruby Assur&apos;</h2>
-            <div className="mt-8">
+      <section className="bg-paper pb-section">
+        <div className="mx-auto grid w-full max-w-page gap-10 px-gutter lg:grid-cols-12 lg:items-start lg:gap-12">
+          <div className="relative -mt-20 rounded-lg bg-white p-5 shadow-lift sm:-mt-24 sm:p-8 lg:col-span-7">
+            <QuoteForm />
+          </div>
+
+          <aside aria-label="Coordonnées" className="lg:col-span-5 lg:pt-12">
+            <h2 className="display text-display-sm text-night">Vous préférez parler à quelqu&apos;un ?</h2>
+            <div className="mt-6">
               <Row icon={<Phone className="h-5 w-5" />} label="Téléphone">
-                <a href={`tel:${phone}`} className="transition hover:text-champagne-ink">{fmtPhone(phone)}</a>
+                <a href={`tel:${phone}`} className="transition-colors hover:text-ruby-ink">{fmtPhone(phone)}</a>
               </Row>
               <Row icon={<Mail className="h-5 w-5" />} label="E-mail">
-                <a href={`mailto:${email}`} className="break-all transition hover:text-champagne-ink">{email}</a>
+                <a href={`mailto:${email}`} className="break-all transition-colors hover:text-ruby-ink">{email}</a>
               </Row>
               <Row icon={<Clock className="h-5 w-5" />} label="Délai de réponse">Sous 24 h en jours ouvrés</Row>
             </div>
 
-            <div className="mt-8 rounded-xl bg-ivory p-6">
-              <div className="flex items-center gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-night text-champagne" aria-hidden="true">
-                  <CalendarDays className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="font-semibold text-night">Prendre rendez-vous</p>
-                  <p className="text-[0.88rem] text-ink-muted">Choisissez un créneau directement</p>
-                </div>
-              </div>
-              <BookingButton label="Choisir un créneau" className="mt-5 w-full" />
+            <div className="mt-6 rounded-md bg-stone p-5">
+              <p className="font-semibold text-night">Prendre rendez-vous</p>
+              <p className="text-[0.92rem] text-ink-muted">Choisissez un créneau directement.</p>
+              <BookingButton label="Choisir un créneau" className="mt-4 w-full" />
             </div>
 
-            <p className="mt-6 text-[0.88rem] leading-6 text-ink-muted">
-              <span className="font-semibold text-night">ORIAS 24007878</span> — SIREN 933 756 074 — SASU Ruby Assur&apos;
+            <p className="mt-6 text-[0.9rem] leading-6 text-ink-muted">
+              <span className="font-semibold text-night">ORIAS 24007878</span>, SIREN 933 756 074, SASU Ruby Assur&apos;
             </p>
-          </div>
-
-          <div className="rounded-xl bg-white p-6 shadow-card sm:p-8 lg:col-span-7">
-            <h2 className="display text-display-sm text-night">Votre demande</h2>
-            <div className="mt-6">
-              <QuoteForm />
-            </div>
-          </div>
+          </aside>
         </div>
       </section>
     </>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Product } from "@/lib/products";
 import { CtaBand } from "./CtaBand";
+import { Gem } from "./Gem";
 
 interface Props {
   tone: "light" | "dark";
@@ -19,8 +20,11 @@ export function AudiencePage({ tone, eyebrow, title, intro, list, whyTitle, why 
   return (
     <>
       <section className={dark ? "on-dark relative overflow-hidden bg-night text-white" : "relative overflow-hidden bg-ivory text-night"}>
-        <div aria-hidden="true" className={`pointer-events-none absolute -right-32 -top-40 h-[34rem] w-[34rem] rounded-full border ${dark ? "border-champagne/15" : "border-champagne/30"}`} />
-        <div className="mx-auto w-full max-w-page px-gutter pb-16 pt-14 lg:pb-24 lg:pt-20">
+        <div aria-hidden="true" className={`pointer-events-none absolute -bottom-px right-[-14rem] top-12 hidden w-[34rem] rounded-t-[999px] border border-b-0 md:block lg:right-[-4rem] ${dark ? "border-brass/25" : "border-night/10"}`}>
+          <div className={`absolute inset-x-12 bottom-0 top-12 rounded-t-[999px] border border-b-0 border-dashed ${dark ? "border-white/10" : "border-night/[0.07]"}`} />
+          <Gem className="absolute left-1/2 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2" />
+        </div>
+        <div className="relative mx-auto w-full max-w-page px-gutter pb-16 pt-14 lg:pb-24 lg:pt-20">
           <p className="eyebrow">{eyebrow}</p>
           <h1 className="display mt-5 max-w-3xl text-display-lg">{title}</h1>
           <p className={`mt-6 max-w-2xl text-lead ${dark ? "text-white/75" : "text-ink-soft"}`}>{intro}</p>

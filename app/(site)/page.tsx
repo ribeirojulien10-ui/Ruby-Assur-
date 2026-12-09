@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Phone } from "lucide-react";
 import { BookingButton } from "@/components/BookingEmbed";
 import { CtaBand } from "@/components/CtaBand";
 import { FAQ } from "@/components/FAQ";
-import { PartnersScroll } from "@/components/PartnersScroll";
+import { Gem } from "@/components/Gem";
+import { HeroVault } from "@/components/home/HeroVault";
+import { ProductIndex } from "@/components/home/ProductIndex";
+import { VaultStory } from "@/components/home/VaultStory";
 import { getProductsByAudience } from "@/lib/products";
+import { legalInfo } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const particulierProducts = getProductsByAudience("particulier");
-const proProducts = getProductsByAudience("pro");
+const toItem = (p: { slug: string; name: string; tagline: string }) => ({ slug: p.slug, name: p.name, tagline: p.tagline });
+const particulierProducts = getProductsByAudience("particulier").map(toItem);
+const proProducts = getProductsByAudience("pro").map(toItem);
 
 const phone = process.env.NEXT_PUBLIC_PHONE ?? "0671551931";
 const fmtPhone = (p: string) => p.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
@@ -46,244 +50,176 @@ const principles = [
   { title: "Simple", text: "Les démarches administratives sont prises en charge. Vous choisissez, on s'occupe du reste." },
 ];
 
-/** Les trois étapes déjà décrites sur le site. */
-const steps = [
-  { n: "01", title: "Vous décrivez votre besoin", text: "En quelques minutes, via le formulaire ou par téléphone. Aucun engagement." },
-  { n: "02", title: "On compare pour vous", text: "Ruby Assur' analyse les offres du marché et sélectionne les meilleures options pour votre profil." },
-  { n: "03", title: "Vous choisissez en confiance", text: "Vous recevez un conseil clair, sans jargon, et vous décidez librement." },
-];
+/** Compagnies comparées : liste existante du site, en mots-symboles (aucun logo, aucun partenariat suggéré). */
+const partners = ["AXA", "Generali", "Swiss Life", "CMAM", "Wakam", "Fidelidad", "April", "Solly Azar", "Zéphir"];
 
-function ProductList({ list, dark = false }: { list: typeof particulierProducts; dark?: boolean }) {
-  return (
-    <ul className={`mt-8 divide-y ${dark ? "divide-white/10 border-y border-white/10" : "divide-night/10 border-y border-night/10"}`}>
-      {list.map((p) => (
-        <li key={p.slug}>
-          <Link
-            href={`/${p.slug}`}
-            className={`group flex items-center justify-between gap-4 py-4 transition ${dark ? "hover:bg-white/5" : "hover:bg-white/60"} sm:px-2`}
-          >
-            <span>
-              <span className={`block text-[1.05rem] font-semibold ${dark ? "text-white" : "text-night"}`}>{p.name}</span>
-              <span className={`mt-0.5 line-clamp-1 block text-[0.88rem] ${dark ? "text-white/55" : "text-ink-muted"}`}>{p.tagline}</span>
-            </span>
-            <ArrowRight
-              className={`h-5 w-5 shrink-0 transition duration-300 group-hover:translate-x-1 ${dark ? "text-champagne" : "text-champagne-deep"}`}
-              aria-hidden="true"
-            />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
+/** Fiche d'immatriculation : uniquement des informations officielles déjà publiées dans les mentions légales. */
+const record = [
+  { k: "Immatriculation ORIAS", v: `n° ${legalInfo.orias}`, href: "https://www.orias.fr" },
+  { k: "Statut", v: legalInfo.status },
+  { k: "Société", v: `${legalInfo.legalForm} ${legalInfo.name}` },
+  { k: "SIREN", v: legalInfo.siren },
+  { k: "Registre", v: `RCS ${legalInfo.rcs}` },
+];
 
 export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-      {/* ───────── Hero : composition asymétrique, texte à gauche, image en arche à droite ───────── */}
-      <section className="relative overflow-hidden bg-ivory">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-1/3 h-[34rem] w-[34rem] rounded-full border border-champagne/25" />
-        <div className="mx-auto grid w-full max-w-page items-center gap-12 px-gutter pb-16 pt-10 sm:pt-14 lg:grid-cols-12 lg:gap-10 lg:pb-24 lg:pt-16">
-          <div className="lg:col-span-7">
-            <p className="eyebrow">Courtier indépendant · ORIAS 24007878</p>
-            <h1 className="display mt-5 text-display-xl text-night">
-              Votre assurance, <em>enfin claire</em>.
-            </h1>
-            <p className="mt-6 max-w-xl text-lead text-ink-soft">
-              Ruby Assur&apos; compare les meilleures offres pour vous. Conseil humain, devis gratuit, zéro jargon.
-            </p>
+      <HeroVault phone={phone} />
 
-            <div className="mt-9 grid gap-3 sm:max-w-xl sm:grid-cols-2">
-              <Link href="/particuliers" className="btn-primary">
-                Je suis un particulier <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link href="/professionnels" className="btn-outline">
-                Je suis un professionnel <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+      {/* ───────── Les assurances : la section « entre sous la voûte » ───────── */}
+      <section aria-labelledby="protect-title" className="arch-top bg-paper [--arch-from:#13264A]">
+        <div className="mx-auto w-full max-w-page px-gutter pb-section pt-16 sm:pt-24">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Nos assurances</p>
+            <h2 id="protect-title" className="display mt-4 text-display-lg text-night">
+              Que voulez-vous protéger ?
+            </h2>
+            <p className="mt-5 max-w-xl text-lead text-ink-soft">
+              Tous profils acceptés, même les situations complexes. Choisissez votre cas : chaque page détaille les garanties et les pièces à
+              préparer.
+            </p>
+          </div>
+          <div className="mt-10">
+            <ProductIndex particuliers={particulierProducts} pros={proProducts} />
+          </div>
+        </div>
+      </section>
+
+      <VaultStory />
+
+      {/* ───────── Julien : la dimension humaine ───────── */}
+      <section aria-labelledby="julien-title" className="section bg-paper">
+        <div className="mx-auto grid w-full max-w-page items-center gap-12 px-gutter lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            {/* Emplacement de la photographie de Julien (à fournir) : cadre en arche, jamais de photo fictive. */}
+            <div className="relative mx-auto w-full max-w-[22rem] lg:max-w-none">
+            <div className="on-dark relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-md bg-night">
+              <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(70%_50%_at_50%_100%,rgb(161_29_51/0.35),transparent_70%)]" />
+              <div aria-hidden="true" className="absolute inset-3 rounded-t-[999px] rounded-b-sm border border-brass/35" />
+              <div aria-hidden="true" className="absolute inset-7 rounded-t-[999px] rounded-b-sm border border-dashed border-brass/15" />
+              <div aria-hidden="true" className="absolute inset-0 grid place-items-center">
+                <span className="display text-[7.5rem] leading-none text-brass-light/90 sm:text-[9rem]">JR</span>
+              </div>
             </div>
-            <p className="mt-5 text-[0.95rem] text-ink-muted">
-              Ou{" "}
-              <Link href="/contact" className="font-semibold text-night underline decoration-champagne decoration-2 underline-offset-4 hover:text-champagne-ink">
-                demandez directement un devis gratuit
-              </Link>
-              .
+              <Gem className="absolute left-1/2 top-0 h-9 w-9 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_6px_14px_rgba(161,29,51,0.5)]" />
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <p className="eyebrow">Votre interlocuteur</p>
+            <h2 id="julien-title" className="display mt-4 text-display-lg text-night">
+              Julien Ribeiro, votre courtier.
+            </h2>
+            <p className="mt-6 max-w-xl text-lead text-ink-soft">
+              Ruby Assur&apos; est une société de courtage et d&apos;intermédiation en assurances indépendante, dans l&apos;Aisne. L&apos;objectif est
+              simple : vous aider à comprendre vos besoins, poser les bonnes questions et avancer avec un conseil clair et personnalisé.
             </p>
 
-            <dl className="mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-night/10 pt-6">
-              {[
-                ["Immatriculation", "ORIAS 24007878"],
-                ["Devis", "Gratuit"],
-                ["Réponse", "Sous 24 h"],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <dt className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">{k}</dt>
-                  <dd className="mt-1 text-[0.98rem] font-semibold text-night">{v}</dd>
+            <dl className="mt-10 grid gap-x-10 sm:grid-cols-2">
+              {principles.map((p) => (
+                <div key={p.title} className="border-t border-night/15 py-5">
+                  <dt className="display text-[1.4rem] text-night">{p.title}</dt>
+                  <dd className="mt-1.5 text-[1rem] leading-7 text-ink-muted">{p.text}</dd>
                 </div>
               ))}
             </dl>
-          </div>
 
-          <div className="relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-2xl bg-night shadow-lift">
-              <Image
-                src="/images/hero-ruby-assur.png"
-                alt="Rendez-vous de conseil en assurance"
-                fill
-                priority
-                sizes="(max-width: 1024px) 90vw, 40vw"
-                className="object-cover object-[64%_30%]"
-              />
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night/50 via-transparent to-transparent" />
-            </div>
-            <div className="absolute -bottom-4 left-1/2 w-[88%] -translate-x-1/2 rounded-lg bg-white p-4 shadow-lift sm:left-auto sm:right-[-1rem] sm:w-72 sm:translate-x-0">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-champagne-ink">Votre courtier</p>
-              <p className="mt-1 text-[0.98rem] leading-6 text-night">Vous répond en moins de 24 h.</p>
+            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
+              <a href={`tel:${phone}`} className="btn-night">
+                <Phone className="h-4 w-4" aria-hidden="true" /> Appeler Julien, {fmtPhone(phone)}
+              </a>
+              <BookingButton label="Prendre rendez-vous" />
             </div>
           </div>
         </div>
       </section>
 
-      <PartnersScroll />
-
-      {/* ───────── Profils : deux panneaux, accès direct à chaque assurance ───────── */}
-      <section className="section bg-paper">
-        <div className="mx-auto w-full max-w-page px-gutter">
-          <div className="reveal max-w-2xl">
-            <p className="eyebrow">Trouvez votre assurance</p>
-            <h2 className="display mt-4 text-display-lg text-night">
-              Pour votre vie, <em>pour votre activité</em>.
-            </h2>
-          </div>
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            <div className="reveal rounded-xl bg-ivory p-8 sm:p-10">
-              <p className="eyebrow">Particuliers</p>
-              <h3 className="display mt-3 text-display-sm text-night">Solutions pour tous les profils</h3>
-              <ProductList list={particulierProducts} />
-              <Link href="/particuliers" className="link-arrow mt-8">
-                Voir toutes les assurances particuliers <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="on-dark reveal rounded-xl bg-night p-8 text-white sm:p-10">
-              <p className="eyebrow">Professionnels</p>
-              <h3 className="display mt-3 text-display-sm text-white">Artisans, TPE, commerçants, indépendants</h3>
-              <ProductList list={proProducts} dark />
-              <Link href="/professionnels" className="link-arrow mt-8 !text-white">
-                Voir toutes les assurances professionnelles <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ───────── Pourquoi un courtier : titre fixe à gauche, principes en lignes à droite ───────── */}
-      <section className="section bg-ivory">
-        <div className="mx-auto grid w-full max-w-page gap-12 px-gutter lg:grid-cols-12">
+      {/* ───────── Vérifiable : la confiance par les faits officiels ───────── */}
+      <section aria-labelledby="trust-title" className="on-dark section relative overflow-hidden bg-night text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-[40%] left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-t-full border border-brass/10" />
+        <div className="relative mx-auto grid w-full max-w-page gap-12 px-gutter lg:grid-cols-12 lg:items-center lg:gap-16">
           <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-32">
-              <p className="eyebrow">Notre approche</p>
-              <h2 className="display mt-4 text-display-lg text-night">
-                Un courtier, pour comparer <em>librement</em>.
-              </h2>
-              <p className="mt-6 max-w-md text-lead text-ink-soft">
-                Contrairement à un agent exclusif, un courtier n&apos;est lié à aucune compagnie : il compare les offres de plusieurs
-                assureurs pour trouver la solution adaptée à votre profil.
+            <p className="eyebrow">Transparence</p>
+            <h2 id="trust-title" className="display mt-4 text-display-lg text-white">
+              Vérifiez par vous-même.
+            </h2>
+            <p className="mt-6 max-w-md text-lead text-white/75">
+              Un courtier doit être immatriculé à l&apos;ORIAS. Ruby Assur&apos; l&apos;est, et vous pouvez le contrôler en une minute sur le registre
+              officiel.
+            </p>
+            <a href="https://www.orias.fr" target="_blank" rel="noopener noreferrer" className="btn-outline mt-8">
+              Consulter le registre ORIAS <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+
+          {/* La fiche : un document, pas une carte marketing */}
+          <div className="lg:col-span-7">
+            <div className="relative rounded-md bg-paper p-6 text-ink shadow-lift sm:p-9">
+              <div className="flex items-start justify-between gap-6 border-b border-line pb-5">
+                <div>
+                  <p className="text-[0.9rem] font-medium text-ink-muted">Fiche d&apos;immatriculation</p>
+                  <p className="display mt-1 text-[1.75rem] leading-tight text-night">Ruby Assur&apos;</p>
+                </div>
+                <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full bg-ruby shadow-gem" aria-hidden="true">
+                  <span className="absolute inset-1.5 rounded-full border border-white/35" />
+                  <Gem className="h-7 w-7 brightness-125" />
+                </span>
+              </div>
+              <dl className="divide-y divide-line">
+                {record.map((r) => (
+                  <div key={r.k} className="grid gap-1 py-3.5 sm:grid-cols-[11rem_1fr] sm:gap-6">
+                    <dt className="text-[0.9rem] text-ink-muted">{r.k}</dt>
+                    <dd className="text-[1rem] font-semibold text-night">
+                      {r.href ? (
+                        <a href={r.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 underline decoration-ruby/40 decoration-1 underline-offset-4 hover:decoration-ruby">
+                          {r.v} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        r.v
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-[0.9rem] text-ink-muted">
+                Une réclamation ?{" "}
+                <Link href="/reclamations" className="font-semibold text-night underline underline-offset-4">
+                  La procédure est publique
+                </Link>
+                .
               </p>
             </div>
           </div>
-          <ol className="lg:col-span-7">
-            {principles.map((p, i) => (
-              <li key={p.title} className="reveal grid grid-cols-[3.5rem_1fr] gap-4 border-t border-night/15 py-8 first:border-t-0 first:pt-0 sm:grid-cols-[5rem_1fr]">
-                <span className="display text-[2.2rem] leading-none text-champagne-deep sm:text-[3rem]">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="display text-display-sm text-night">{p.title}</h3>
-                  <p className="mt-2 max-w-lg text-[1.02rem] leading-7 text-ink-muted">{p.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
 
-      {/* ───────── Julien : emplacement prévu pour la future photographie ───────── */}
-      <section className="section bg-paper">
-        <div className="mx-auto grid w-full max-w-page items-center gap-12 px-gutter lg:grid-cols-12">
-          <div className="reveal lg:col-span-5">
-            {/* Pas de photo fictive : cadre sobre (monogramme) en attendant la photographie de Julien. */}
-            <div className="on-dark relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-t-[999px] rounded-b-2xl bg-night">
-              <div aria-hidden="true" className="absolute inset-4 rounded-t-[999px] rounded-b-xl border border-champagne/30" />
-              <div className="absolute inset-0 grid place-items-center">
-                <span className="display text-[7rem] leading-none text-champagne/90 sm:text-[9rem]">JR</span>
-              </div>
-            </div>
-          </div>
-          <div className="reveal lg:col-span-7">
-            <p className="eyebrow">Votre interlocuteur</p>
-            <h2 className="display mt-4 text-display-lg text-night">
-              Julien Ribeiro, <em>courtier indépendant</em>.
-            </h2>
-            <p className="mt-6 max-w-xl text-lead text-ink-soft">
-              Ruby Assur&apos; est une société de courtage et d&apos;intermédiation en assurances indépendante, dans l&apos;Aisne.
-              L&apos;objectif est simple : vous aider à comprendre vos besoins, poser les bonnes questions et avancer avec un conseil
-              clair et personnalisé.
-            </p>
-            <ul className="mt-8 grid gap-3 text-[0.98rem] text-ink-soft sm:grid-cols-2">
-              <li className="flex gap-3 border-t border-night/10 pt-3"><span className="text-champagne-deep" aria-hidden="true">—</span>Ancrage dans l&apos;Aisne, accompagnement partout en France</li>
-              <li className="flex gap-3 border-t border-night/10 pt-3"><span className="text-champagne-deep" aria-hidden="true">—</span>Courtier en assurance inscrit à l&apos;ORIAS sous le n° 24007878</li>
+          <div className="lg:col-span-12">
+            <p className="text-[0.95rem] text-white/65">Compagnies comparées</p>
+            <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/10 pt-6">
+              {partners.map((name) => (
+                <li key={name} className="display text-[1.35rem] text-white/70 sm:text-[1.6rem]">
+                  {name}
+                </li>
+              ))}
             </ul>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <BookingButton label="Prendre RDV" />
-              <a href={`tel:${phone}`} className="btn-outline">
-                <Phone className="h-4 w-4" aria-hidden="true" /> {fmtPhone(phone)}
-              </a>
-              <a href="https://www.orias.fr" target="_blank" rel="noopener noreferrer" className="link-arrow ml-1 text-sm">
-                Vérifier sur orias.fr <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ───────── Comment ça marche : trois étapes sur une ligne ───────── */}
-      <section className="section bg-night text-white on-dark">
-        <div className="mx-auto w-full max-w-page px-gutter">
-          <div className="reveal max-w-2xl">
-            <p className="eyebrow">Comment ça marche</p>
-            <h2 className="display mt-4 text-display-lg text-white">
-              Trois étapes, <em>sans jargon</em>.
-            </h2>
-          </div>
-          <ol className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
-            <div aria-hidden="true" className="absolute left-0 right-0 top-[1.55rem] hidden border-t border-dashed border-white/20 md:block" />
-            {steps.map((s) => (
-              <li key={s.n} className="reveal relative">
-                <span className="display relative z-10 inline-grid h-12 min-w-12 place-items-center rounded-full bg-champagne px-3 text-[1.1rem] text-night">{s.n}</span>
-                <h3 className="display mt-6 text-display-sm text-white">{s.title}</h3>
-                <p className="mt-3 max-w-xs text-[1rem] leading-7 text-white/65">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-14">
-            <Link href="/contact" className="btn-gold">Demander un devis gratuit</Link>
           </div>
         </div>
       </section>
 
       {/* ───────── FAQ ───────── */}
-      <section className="section bg-ivory">
-        <div className="mx-auto grid w-full max-w-page gap-12 px-gutter lg:grid-cols-12">
-          <div className="reveal lg:col-span-4">
+      <section aria-labelledby="faq-title" className="section bg-stone">
+        <div className="mx-auto grid w-full max-w-page gap-10 px-gutter lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-4">
             <p className="eyebrow">Questions fréquentes</p>
-            <h2 className="display mt-4 text-display-md text-night">
-              On répond à <em>vos questions</em>.
+            <h2 id="faq-title" className="display mt-4 text-display-md text-night">
+              Les réponses aux questions qu&apos;on nous pose le plus.
             </h2>
-            <p className="mt-5 text-[1rem] leading-7 text-ink-muted">Une autre question ? Écrivez-nous ou appelez, nous vous répondons avec plaisir.</p>
             <Link href="/contact" className="link-arrow mt-6">
-              Nous contacter <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Poser la vôtre <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="reveal lg:col-span-8">
+          <div className="lg:col-span-8">
             <FAQ items={homeFaq} />
           </div>
         </div>

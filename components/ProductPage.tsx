@@ -3,6 +3,7 @@ import { ArrowRight, Check, ChevronRight, FileText } from "lucide-react";
 import { products, type Product } from "@/lib/products";
 import { BookingButton } from "./BookingEmbed";
 import { FAQ } from "./FAQ";
+import { Gem } from "./Gem";
 import { QuoteForm } from "./QuoteForm";
 
 /**
@@ -18,11 +19,7 @@ export function ProductPage({ product, audiencePath }: { product: Product; audie
     <>
       {/* ───────── En-tête ───────── */}
       <section className={pro ? "on-dark relative overflow-hidden bg-night text-white" : "relative overflow-hidden bg-ivory text-night"}>
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute -right-32 -top-32 h-[30rem] w-[30rem] rounded-full border ${pro ? "border-champagne/15" : "border-champagne/30"}`}
-        />
-        <div className="mx-auto grid w-full max-w-page gap-12 px-gutter pb-16 pt-8 lg:grid-cols-12 lg:items-end lg:pb-20 lg:pt-10">
+        <div className="relative mx-auto grid w-full max-w-page gap-12 px-gutter pb-16 pt-8 lg:grid-cols-12 lg:items-end lg:pb-20 lg:pt-10">
           <div className="lg:col-span-7">
             <nav aria-label="Fil d'Ariane" className={`flex flex-wrap items-center gap-1.5 text-[0.85rem] ${pro ? "text-white/60" : "text-ink-muted"}`}>
               <Link href="/" className="transition hover:text-champagne-ink">Accueil</Link>
@@ -44,8 +41,9 @@ export function ProductPage({ product, audiencePath }: { product: Product; audie
 
           <aside
             aria-label="Pièces utiles"
-            className={`lg:col-span-5 rounded-xl p-6 sm:p-7 ${pro ? "bg-white/[0.06] ring-1 ring-white/15" : "bg-white shadow-card"}`}
+            className={`relative mt-4 rounded-b-xl rounded-t-[7rem] px-6 pb-6 pt-14 sm:px-8 lg:col-span-5 lg:mt-0 ${pro ? "bg-night-800 ring-1 ring-white/15" : "bg-white shadow-card"}`}
           >
+            <Gem className="absolute left-1/2 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2" />
             <p className="eyebrow">À préparer</p>
             <ul className="mt-4 space-y-3">
               {product.requiredDocuments.slice(0, 4).map((d) => (

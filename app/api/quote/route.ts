@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { products } from "@/lib/products";
+import { DEMO_MODE } from "@/lib/demo";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// En mode démonstration, le client Resend n'est même pas créé : aucun e-mail possible.
+const resend = DEMO_MODE ? null : new Resend(process.env.RESEND_API_KEY);
 const TO = "contact@rubyassur.fr";
 const FROM = "Ruby Assur' <contact@rubyassur.fr>";
 
@@ -93,6 +95,11 @@ export async function POST(req: NextRequest) {
 
   // Évite l'injection d'en-têtes dans le sujet (retours à la ligne).
   const subjectSafe = `Nouvelle demande de devis — ${insurance} (${firstName} ${lastName})`.replace(/[\r\n]+/g, " ");
+
+  // PRÉVERSION : la demande est validée comme en production, puis abandonnée (rien n'est envoyé ni stocké).
+  if (DEMO_MODE || !resend) {
+    return NextResponse.json({ ok: true, demo: true });
+  }
 
   const { error } = await resend.emails.send({
     from: FROM,

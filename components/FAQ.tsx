@@ -30,14 +30,14 @@ export function FAQ({ items, tone = "light" }: { items: FAQItem[]; tone?: "light
                 aria-controls={`${base}-a-${i}`}
                 onClick={() => setOpen(isOpen ? null : i)}
                 className={`flex w-full items-center justify-between gap-6 py-5 text-left text-[1.05rem] font-semibold transition sm:text-[1.12rem] ${
-                  dark ? "text-white hover:text-champagne-light" : "text-night hover:text-champagne-ink"
+                  dark ? "text-white hover:text-brass-light" : "text-night hover:text-ruby-ink"
                 }`}
               >
                 <span className="font-body">{item.question}</span>
                 <span
                   className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border transition duration-300 ${
                     dark ? "border-white/25" : "border-night/20"
-                  } ${isOpen ? "rotate-45 bg-champagne text-night border-champagne" : ""}`}
+                  } ${isOpen ? (dark ? "rotate-45 border-white bg-white text-night" : "rotate-45 border-night bg-night text-white") : ""}`}
                   aria-hidden="true"
                 >
                   <Plus className="h-4 w-4" />
