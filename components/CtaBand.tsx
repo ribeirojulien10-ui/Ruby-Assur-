@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { RubyStill } from "@/components/ruby/RubyStill";
 import { ArrowRight, Phone } from "lucide-react";
 import { BookingButton } from "./BookingEmbed";
-import { Gem } from "./Gem";
 
 const phone = process.env.NEXT_PUBLIC_PHONE ?? "0671551931";
 const fmtPhone = (p: string) => p.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
@@ -15,12 +15,12 @@ export function CtaBand({
   text?: string;
 }) {
   return (
-    <section className="on-dark vault-sky relative isolate overflow-hidden text-white">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 top-10 mx-auto w-[min(92%,44rem)] rounded-t-[999px] border border-b-0 border-brass/30">
-        <Gem className="absolute left-1/2 top-0 h-9 w-9 -translate-x-1/2 -translate-y-1/2" />
+    <section className="on-dark ruby-night grain relative isolate overflow-hidden text-white">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-6 flex justify-center">
+        <RubyStill variant="cut" stillOnly={false} className="w-[min(58vw,15rem)]" />
       </div>
-      <div className="relative mx-auto flex w-full max-w-page flex-col items-center px-gutter pb-section pt-32 text-center sm:pt-40">
-        <h2 className="display max-w-[16ch] text-display-lg text-white">{title}</h2>
+      <div className="relative mx-auto flex w-full max-w-page flex-col items-center px-gutter pb-section pt-[13.5rem] text-center sm:pt-60">
+        <h2 className="display display-tight max-w-[14ch] text-display-xl text-white">{title}</h2>
         <p className="mt-5 max-w-lg text-lead text-white/75">{text}</p>
         <div className="mt-9 grid w-full max-w-sm gap-3 sm:flex sm:max-w-none sm:justify-center">
           <Link href="/contact" className="btn-primary">

@@ -29,8 +29,10 @@ export function HeaderNav({ menus, phone }: { menus: NavMenu[]; phone: string })
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const root = useRef<HTMLElement>(null);
 
-  // L'accueil s'ouvre sur un ciel nuit : l'en-tête s'y fond tant qu'on n'a pas défilé.
-  const overDark = pathname === "/" && !scrolled && !mobile;
+  // v3 : en-tête grenat sur tout le site ; transparent au-dessus du rubis de l'accueil tant qu'on n'a pas défilé.
+  // Il repasse en clair uniquement quand le menu mobile (clair) est ouvert.
+  const overDark = !mobile;
+  const glass = pathname === "/" && !scrolled ? "border-transparent bg-transparent" : "border-white/10 bg-night-950/85 backdrop-blur-xl";
 
   useEffect(() => {
     setOpen(null);
@@ -88,7 +90,7 @@ export function HeaderNav({ menus, phone }: { menus: NavMenu[]; phone: string })
     <>
       <header
         ref={root}
-        className={`${overDark ? "on-dark border-transparent bg-night-950" : "border-line bg-paper/90 backdrop-blur-md"} sticky top-0 z-50 border-b transition-[background-color,border-color] duration-300`}
+        className={`${overDark ? `on-dark ${glass}` : "border-line bg-paper"} sticky top-0 z-50 border-b transition-[background-color,border-color] duration-300`}
       >
         <div className="mx-auto flex h-[var(--header-h)] w-full max-w-page items-center justify-between gap-4 px-gutter">
           <Link href="/" aria-label="Ruby Assur' — Accueil" className="shrink-0 rounded-md">

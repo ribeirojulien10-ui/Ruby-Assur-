@@ -16,7 +16,7 @@ export function Footer() {
   const part = products.filter((p) => p.audience === "particulier");
   const pro = products.filter((p) => p.audience === "pro");
   return (
-    <footer className="on-dark bg-night-950 text-white">
+    <footer className="on-dark relative z-10 bg-night-950 text-white">
       <div className="mx-auto w-full max-w-page px-gutter pb-10 pt-section">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-3">

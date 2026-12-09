@@ -1,5 +1,5 @@
-/* Ruby Assur' v2 — « La clé de voûte ». Jetons : tailwind.config.ts (une seule source).
-   Critique : une arche = un abri ; la clé de voûte en rubis = le courtier qui tient l'ensemble. Un seul signal rouge, rare. */
+/* Ruby Assur' v3 — « Taillé pour vous ». Jetons : tailwind.config.ts (une seule source).
+   Une seule famille de couleur (grenat, rubis, porcelaine) ; un objet héros, le rubis, qui porte le récit. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,16 +8,16 @@
 :root {
   color-scheme: light;
   --header-h: 4.25rem;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --c-night: #0B1830;
-  --c-night-950: #060E1E;
-  --c-stone: #F3EEE5;
-  --c-paper: #FBF9F5;
-  --c-ruby: #A11D33;
-  --c-ruby-ink: #8E1A2E;
-  --c-brass: #C8A96E;
-  --c-ink: #141C2B;
+  --c-night: #160A0D;
+  --c-night-950: #0C0507;
+  --c-stone: #F2E9E6;
+  --c-paper: #FBF7F6;
+  --c-ruby: #C8143C;
+  --c-ruby-ink: #A10F30;
+  --c-brass: #D9A3A0;
+  --c-ink: #1B0D11;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 1rem); -webkit-text-size-adjust: 100%; overflow-x: clip; }
@@ -34,18 +34,20 @@ body {
 }
 
 a { color: inherit; text-decoration: none; }
-::selection { background: #F2B8C1; color: var(--c-night); }
+::selection { background: #FFB4C3; color: var(--c-night); }
 
-h1, h2, h3 { font-family: var(--font-display), Georgia, serif; font-weight: 400; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+/* Titres : grotesque resserrée (axe de largeur), graisse franche. */
+h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; font-weight: 600; font-variation-settings: "wdth" 88; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
 p { text-wrap: pretty; }
-/* v2 : plus de mot isolé en italique doré dans les titres (tic générique) — l'emphase vient de la composition. */
 h1 em, h2 em, h3 em, .display em { font-style: inherit; font-weight: inherit; color: inherit; }
 
-/* Texte « display » : serif éditoriale, optique adaptée à la taille */
-.display { font-family: var(--font-display), Georgia, serif; font-optical-sizing: auto; font-weight: 400; }
+.display { font-family: var(--font-display), system-ui, sans-serif; font-optical-sizing: auto; font-weight: 600; font-variation-settings: "wdth" 88; }
+.display-wide { font-variation-settings: "wdth" 100; }
+.display-tight { font-variation-settings: "wdth" 76; }
+.mono { font-family: var(--font-mono), ui-monospace, monospace; font-feature-settings: "zero" 0; letter-spacing: 0; }
 
 :focus-visible { outline: 2px solid var(--c-ruby); outline-offset: 3px; border-radius: 4px; }
-.on-dark :focus-visible { outline-color: #F2B8C1; }
+.on-dark :focus-visible { outline-color: #FFB4C3; }
 
 /* ───────────────────────── Composants ───────────────────────── */
 @layer components {
@@ -54,8 +56,9 @@ h1 em, h2 em, h3 em, .display em { font-style: inherit; font-weight: inherit; co
   .section { @apply py-section; }
 
   /* Repère de section : casse normale, sans capitales espacées ; une petite clé rubis le précède. */
-  .eyebrow { @apply inline-flex items-center gap-2.5 text-[0.92rem] font-medium text-ruby-ink; }
-  .eyebrow::before { content: ""; width: 0.55rem; height: 0.55rem; flex: none; background: currentColor; clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); }
+  /* Repère de section : petite police à chasse fixe, une facette rubis devant. */
+  .eyebrow { @apply inline-flex items-center gap-2.5 text-[0.8rem] font-medium text-ruby-ink; font-family: var(--font-mono), ui-monospace, monospace; }
+  .eyebrow::before { content: ""; width: 0.6rem; height: 0.6rem; flex: none; background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
   .on-dark .eyebrow, .eyebrow.on-dark { @apply text-ruby-glow; }
 
   /* Boutons : 3 niveaux, mêmes dimensions ; ils répondent au survol et s'enfoncent au clic. */
@@ -63,11 +66,12 @@ h1 em, h2 em, h3 em, .display em { font-style: inherit; font-weight: inherit; co
     @apply inline-flex min-h-[3rem] select-none items-center justify-center gap-2 rounded-full px-6 text-[0.98rem] font-semibold disabled:cursor-not-allowed disabled:opacity-50;
     transition: transform 160ms var(--ease-out), background-color 200ms var(--ease-out), color 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
   }
-  :is(.btn, .btn-primary, .btn-outline, .btn-gold, .btn-night):active:not(:disabled) { transform: scale(0.97); }
+  :is(.btn, .btn-primary, .btn-outline, .btn-gold, .btn-night, .btn-light):active:not(:disabled) { transform: scale(0.97); }
   .btn-primary { @apply btn bg-ruby text-white; }
   .btn-outline { @apply btn border border-night/25 text-night; }
   .btn-gold { @apply btn bg-ruby text-white; }
   .btn-night { @apply btn bg-night text-white; }
+  .btn-light { @apply btn bg-paper text-night; }
   .on-dark .btn-outline { @apply border-white/35 text-white; }
   .on-dark .btn-primary, .on-dark .btn-gold { @apply bg-ruby text-white; }
   .btn-sm { @apply min-h-[2.75rem] px-5 text-[0.92rem]; }
@@ -86,38 +90,83 @@ h1 em, h2 em, h3 em, .display em { font-style: inherit; font-weight: inherit; co
 
 /* Survol : uniquement sur les appareils qui ont un vrai pointeur (pas de faux survol au toucher). */
 @media (hover: hover) and (pointer: fine) {
-  .btn-primary:hover, .btn-gold:hover { background-color: #8A1729; box-shadow: 0 10px 24px -12px rgb(161 29 51 / 0.7); }
-  .btn-night:hover { background-color: #1A3152; }
+  .btn-primary:hover, .btn-gold:hover { background-color: #A60F31; box-shadow: 0 12px 30px -12px rgb(200 20 60 / 0.75); }
+  .btn-night:hover { background-color: #2E181D; }
+  .btn-light:hover { background-color: #fff; }
   .btn-outline:hover { border-color: var(--c-night); background-color: var(--c-night); color: #fff; }
   .on-dark .btn-outline:hover { border-color: #fff; background-color: #fff; color: var(--c-night); }
-  .card:hover { box-shadow: 0 24px 48px -24px rgb(11 24 48 / 0.35); transform: translateY(-2px); }
+  .card:hover { box-shadow: 0 24px 48px -24px rgb(22 10 13 / 0.35); transform: translateY(-2px); }
   .link-arrow:hover svg, a:hover > .link-arrow svg, .group:hover .link-arrow svg { transform: translateX(4px); }
   .u-draw:hover, a:hover .u-draw { background-size: 100% 1px; }
 }
 
-/* ───────────────────────── Signatures v2 ───────────────────────── */
+/* ───────────────────────── Signatures v3 ───────────────────────── */
 
-/* Fond nuit du hero : lumière d'aube sous l'arche, sans image. */
-.vault-sky {
+/* Accueil : le fond du document est grenat (pas d'éclair clair au rebond iOS, contraste garanti avant la 3D). */
+body:has(#hero) { background: #0C0507; }
+
+/* Fond grenat : profondeur sans image, lumière rubis venue du bas. */
+.ruby-night {
   background:
-    radial-gradient(120% 70% at 50% 108%, rgb(161 29 51 / 0.38) 0%, rgb(161 29 51 / 0) 55%),
-    radial-gradient(90% 60% at 50% 100%, rgb(200 169 110 / 0.22) 0%, rgb(200 169 110 / 0) 60%),
-    linear-gradient(180deg, #060E1E 0%, #0B1830 48%, #13264A 100%);
+    radial-gradient(90% 60% at 70% 30%, rgb(200 20 60 / 0.16) 0%, rgb(200 20 60 / 0) 60%),
+    radial-gradient(120% 80% at 50% 120%, rgb(134 9 31 / 0.55) 0%, rgb(134 9 31 / 0) 60%),
+    #0C0507;
+}
+/* Grain très fin : évite l'aspect « aplat numérique » des grands fonds sombres. */
+.grain { isolation: isolate; }
+.grain:not(.fixed) { position: relative; }
+.grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0.07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Bord supérieur en arche : transition entre sections (la section suivante « entre sous la voûte »). */
-.arch-top { position: relative; }
-.arch-top::before {
-  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: clamp(2.5rem, 6vw, 5.5rem);
-  background: var(--arch-from, var(--c-night));
-  -webkit-mask: radial-gradient(60% 100% at 50% 100%, transparent 98%, #000 100%);
-          mask: radial-gradient(60% 100% at 50% 100%, transparent 98%, #000 100%);
-  pointer-events: none;
+/* Canevas du rubis : fixe derrière le contenu de l'accueil. */
+.ruby-canvas { opacity: 0; }
+/* Image du rubis : affichée tant que la 3D n'a pas pris le relais, ou à sa place (mode léger). */
+.ruby-still { transition: opacity 0.9s var(--ease-out); }
+html[data-ruby="live"] .ruby-still { opacity: 0; }
+html[data-ruby="live"] .ruby-still-only { display: none; }
+html:not([data-ruby="static"]) .ruby-static-only { display: none; }
+
+/* Lignes de titre qui montent depuis un masque */
+.line-mask { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.line-mask > span { display: block; }
+#hero .line-mask > span { animation: line-up 1.1s var(--ease-out) both; }
+#hero .line-mask:nth-child(2) > span { animation-delay: 0.07s; }
+#hero .line-mask:nth-child(3) > span { animation-delay: 0.14s; }
+#hero .line-mask:nth-child(4) > span { animation-delay: 0.21s; }
+.hero-fade { animation: hero-rise 0.9s var(--ease-out) 0.45s both; }
+
+/* Indice de geste : n'apparaît que si la 3D tourne, disparaît au premier geste. */
+.drag-hint { transition: opacity 0.6s var(--ease-out); }
+html:not([data-ruby="live"]) .drag-hint, html[data-ruby-touched] .drag-hint { opacity: 0; }
+
+/* Récit « Brut, taillé, poli » : les étapes se superposent et se relaient quand la section est épinglée. */
+.cut-step + .cut-step { margin-top: 3.5rem; }
+.cut-live .cut-steps { display: grid; }
+.cut-live .cut-step { grid-area: 1 / 1; margin: 0; opacity: 0; pointer-events: none; }
+.cut-live .cut-step .cut-word { transform: translateY(0.35em); filter: blur(10px); transition: transform 0.9s var(--ease-out), filter 0.9s var(--ease-out); }
+.cut-live .cut-step > div { transform: translateY(1rem); transition: transform 0.9s var(--ease-out) 0.08s; }
+.cut-live .cut-step { transition: opacity 0.6s var(--ease-out); }
+.cut-live .cut-step.is-on { opacity: 1; pointer-events: auto; }
+.cut-live .cut-step.is-on .cut-word, .cut-live .cut-step.is-on > div { transform: none; filter: none; }
+.cut-live .cut-progress { display: grid; }
+
+/* Certificat : fond guilloché (trame de sécurité), dessiné en CSS. */
+.guilloche {
+  background:
+    repeating-radial-gradient(circle at 110% -10%, transparent 0 9px, rgb(200 20 60 / 0.06) 9px 10px),
+    repeating-radial-gradient(circle at -10% 110%, transparent 0 11px, rgb(200 20 60 / 0.05) 11px 12px);
 }
 
-/* Rubis taillé : reflet qui passe une fois de temps en temps (désactivé si mouvement réduit). */
-@keyframes glint { 0%, 78% { transform: translateX(-120%) skewX(-18deg); } 100% { transform: translateX(220%) skewX(-18deg); } }
-.gem-glint { animation: glint 5.5s var(--ease-out) infinite 2.2s; }
+/* Défilement des noms de compagnies */
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes line-up { from { transform: translateY(105%); } to { transform: none; } }
+
+/* Filet de lumière qui balaie un bouton principal une fois à l'arrivée */
+.shine { position: relative; overflow: hidden; isolation: isolate; }
+.shine::after { content: ""; position: absolute; inset: -20% auto -20% -40%; width: 30%; transform: skewX(-20deg) translateX(-150%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent); animation: shine 1.4s var(--ease-out) 1.2s both; z-index: -1; }
+@keyframes shine { to { transform: skewX(-20deg) translateX(600%); } }
 
 /* Entrée du hero : masquée seulement si JavaScript tourne ; filet de sécurité CSS après 2,8 s si GSAP ne se charge pas. */
 @keyframes enter-fallback { to { opacity: 1; } }
@@ -137,7 +186,7 @@ h1 em, h2 em, h3 em, .display em { font-style: inherit; font-weight: inherit; co
 }
 
 /* Marquee des compagnies */
-.marquee { display: flex; width: max-content; animation: scroll 70s linear infinite; }
+.marquee { display: flex; width: max-content; animation: marquee 40s linear infinite; }
 .marquee:hover { animation-play-state: paused; }
 
 html:not(.js) .consent, html[data-consent-set] .consent { display: none; }
@@ -150,7 +199,8 @@ html[data-consent-open] .dock, html[data-menu-open] .dock { opacity: 0; pointer-
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   .reveal, .hero-line { animation: none !important; opacity: 1 !important; transform: none !important; }
-  .gem-glint { display: none; }
+  .line-mask > span, .hero-fade { animation: none !important; transform: none !important; opacity: 1 !important; }
+  .shine::after { display: none; }
   .js [data-enter] { opacity: 1 !important; animation: none !important; }
   .marquee { animation: none !important; flex-wrap: wrap; width: auto; justify-content: center; }
   .marquee > [aria-hidden="true"] { display: none; }

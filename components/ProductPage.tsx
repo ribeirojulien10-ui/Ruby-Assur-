@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { RubyStill } from "@/components/ruby/RubyStill";
 import { ArrowRight, Check, ChevronRight, FileText } from "lucide-react";
 import { products, type Product } from "@/lib/products";
 import { BookingButton } from "./BookingEmbed";
 import { FAQ } from "./FAQ";
-import { Gem } from "./Gem";
 import { QuoteForm } from "./QuoteForm";
 
 /**
@@ -18,7 +18,7 @@ export function ProductPage({ product, audiencePath }: { product: Product; audie
   return (
     <>
       {/* ───────── En-tête ───────── */}
-      <section className={pro ? "on-dark relative overflow-hidden bg-night text-white" : "relative overflow-hidden bg-ivory text-night"}>
+      <section className={pro ? "on-dark ruby-night grain relative overflow-hidden text-white" : "relative overflow-hidden bg-stone text-night"}>
         <div className="relative mx-auto grid w-full max-w-page gap-12 px-gutter pb-16 pt-8 lg:grid-cols-12 lg:items-end lg:pb-20 lg:pt-10">
           <div className="lg:col-span-7">
             <nav aria-label="Fil d'Ariane" className={`flex flex-wrap items-center gap-1.5 text-[0.85rem] ${pro ? "text-white/60" : "text-ink-muted"}`}>
@@ -29,7 +29,7 @@ export function ProductPage({ product, audiencePath }: { product: Product; audie
               <span aria-current="page" className={pro ? "text-white" : "text-night"}>{product.name}</span>
             </nav>
             <p className="eyebrow mt-10">{audienceLabel}</p>
-            <h1 className="display mt-4 text-display-lg">{product.name}</h1>
+            <h1 className="display display-tight mt-4 max-w-[14ch] text-display-xl">{product.name}</h1>
             <p className={`mt-6 max-w-xl text-lead ${pro ? "text-white/75" : "text-ink-soft"}`}>{product.tagline}</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <a href="#devis" className={pro ? "btn-gold" : "btn-primary"}>
@@ -41,9 +41,9 @@ export function ProductPage({ product, audiencePath }: { product: Product; audie
 
           <aside
             aria-label="Pièces utiles"
-            className={`relative mt-4 rounded-b-xl rounded-t-[7rem] px-6 pb-6 pt-14 sm:px-8 lg:col-span-5 lg:mt-0 ${pro ? "bg-night-800 ring-1 ring-white/15" : "bg-white shadow-card"}`}
+            className={`relative mt-4 overflow-hidden rounded-[1.5rem] px-6 pb-6 pt-7 sm:px-8 lg:col-span-5 lg:mt-0 ${pro ? "bg-white/[0.05] ring-1 ring-white/15 backdrop-blur-md" : "bg-paper shadow-card"}`}
           >
-            <Gem className="absolute left-1/2 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2" />
+            <RubyStill variant="cut" stillOnly={false} sizes="8rem" className="pointer-events-none absolute -right-8 -top-8 w-32 opacity-90" />
             <p className="eyebrow">À préparer</p>
             <ul className="mt-4 space-y-3">
               {product.requiredDocuments.slice(0, 4).map((d) => (

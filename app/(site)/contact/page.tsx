@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { RubyStill } from "@/components/ruby/RubyStill";
 import { QuoteForm } from "@/components/QuoteForm";
 import { BookingButton } from "@/components/BookingEmbed";
-import { Gem } from "@/components/Gem";
 import { Clock, Mail, Phone } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -31,13 +31,13 @@ function Row({ icon, label, children }: { icon: React.ReactNode; label: string; 
 export default function ContactPage() {
   return (
     <>
-      <section className="on-dark vault-sky relative overflow-hidden text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-px right-[-14rem] top-10 hidden w-[34rem] rounded-t-[999px] border border-b-0 border-brass/25 md:block">
-          <Gem className="absolute left-1/2 top-0 h-9 w-9 -translate-x-1/2 -translate-y-1/2" />
+      <section className="on-dark ruby-night grain relative overflow-hidden text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 top-2 w-44 opacity-90 sm:-right-10 sm:w-72 lg:right-[6%] lg:top-6 lg:w-[26rem]">
+          <RubyStill variant="raw" stillOnly={false} priority />
         </div>
         <div className="relative mx-auto w-full max-w-page px-gutter pb-28 pt-10 sm:pb-32 lg:pt-16">
           <p className="eyebrow">Contact</p>
-          <h1 className="display mt-4 max-w-3xl text-display-lg text-white">Votre devis gratuit, en trois étapes.</h1>
+          <h1 className="display display-tight mt-4 max-w-[13ch] text-display-xl text-white">Votre devis gratuit, en trois étapes.</h1>
           <p className="mt-5 max-w-xl text-lead text-white/75">Décrivez votre besoin : Ruby Assur&apos; compare les offres et vous recontacte rapidement. Gratuit, sans engagement.</p>
         </div>
       </section>
