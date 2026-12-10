@@ -1,11 +1,11 @@
 import { CONSENT_KEY } from "@/lib/ads";
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { DEMO_MODE } from "@/lib/demo";
 import "./globals.css";
 
-// Titres : Bricolage Grotesque (axes optique et largeur) — Texte : Geist — Données réglementaires : Geist Mono.
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", axes: ["opsz", "wdth"], display: "swap" });
+// Titres : Fraunces (axe optique, italique pour le mot humain) — Texte : Geist — Données réglementaires : Geist Mono.
+const display = Fraunces({ subsets: ["latin"], variable: "--font-display", axes: ["opsz"], style: ["normal", "italic"], display: "swap" });
 const body = Geist({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", preload: false });
 
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#160A0D",
+  themeColor: "#0C2A33",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

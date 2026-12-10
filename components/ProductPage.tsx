@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { RubyStill } from "@/components/ruby/RubyStill";
+import { Contours } from "@/components/brand/Contours";
+import { photo, productPhoto } from "@/lib/photos";
 import { ArrowRight, Check, ChevronRight, FileText } from "lucide-react";
 import { products, type Product } from "@/lib/products";
 import { BookingButton } from "./BookingEmbed";
@@ -43,7 +44,7 @@ export function ProductPage({ product, audiencePath }: { product: Product; audie
             aria-label="Pièces utiles"
             className={`relative mt-4 overflow-hidden rounded-[1.5rem] px-6 pb-6 pt-7 sm:px-8 lg:col-span-5 lg:mt-0 ${pro ? "bg-white/[0.05] ring-1 ring-white/15 backdrop-blur-md" : "bg-paper shadow-card"}`}
           >
-            <RubyStill variant="cut" stillOnly={false} sizes="8rem" className="pointer-events-none absolute -right-8 -top-8 w-32 opacity-90" />
+            <Contours className="absolute -right-24 -top-24 w-72" stroke={pro ? "#ADC4B8" : "#4B7766"} opacity={0.22} />
             <p className="eyebrow">À préparer</p>
             <ul className="mt-4 space-y-3">
               {product.requiredDocuments.slice(0, 4).map((d) => (
@@ -59,6 +60,20 @@ export function ProductPage({ product, audiencePath }: { product: Product; audie
           </aside>
         </div>
       </section>
+
+      {/* Photographie d'illustration : la feuille claire glisse sur l'en-tête */}
+      {productPhoto[product.slug] && (
+        <div aria-hidden="true" className={pro ? "bg-night-900" : "bg-stone"}>
+          <div className="mx-auto w-full max-w-page px-gutter">
+            <div className="relative aspect-[16/9] overflow-hidden rounded-[1.75rem] sm:aspect-[21/8]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo(productPhoto[product.slug]!).src} srcSet={photo(productPhoto[product.slug]!).srcSet} sizes="(min-width:1280px) 75rem, 94vw" alt="" loading="lazy" className="h-full w-full object-cover [filter:saturate(.8)]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-night-950/35 to-transparent" />
+            </div>
+          </div>
+          <div className="h-10 bg-gradient-to-b from-transparent to-paper sm:h-16" />
+        </div>
+      )}
 
       {/* ───────── En quoi ça consiste ───────── */}
       <section className="section bg-paper">

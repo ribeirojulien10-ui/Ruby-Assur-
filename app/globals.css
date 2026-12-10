@@ -1,5 +1,5 @@
-/* Ruby Assur' v3 — « Taillé pour vous ». Jetons : tailwind.config.ts (une seule source).
-   Une seule famille de couleur (grenat, rubis, porcelaine) ; un objet héros, le rubis, qui porte le récit. */
+/* Ruby Assur' — direction « Pétrole ». Jetons : tailwind.config.ts (une seule source).
+   Pétrole profond, porcelaine, sauge, graphite. Signature : les lignes de niveau (motif <Contours />). */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,14 +10,15 @@
   --header-h: 4.25rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --c-night: #160A0D;
-  --c-night-950: #0C0507;
-  --c-stone: #F2E9E6;
-  --c-paper: #FBF7F6;
-  --c-ruby: #C8143C;
-  --c-ruby-ink: #A10F30;
-  --c-brass: #D9A3A0;
-  --c-ink: #1B0D11;
+  --c-night: #143D4A;
+  --c-night-950: #081D24;
+  --c-stone: #EEF2EE;
+  --c-paper: #FAF9F7;
+  --c-ruby: #143D4A;
+  --c-ruby-ink: #4B7766;
+  --c-brass: #ADC4B8;
+  --c-ink: #14161A;
+  --c-em: #4B7766;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 1rem); -webkit-text-size-adjust: 100%; overflow-x: clip; }
@@ -34,20 +35,22 @@ body {
 }
 
 a { color: inherit; text-decoration: none; }
-::selection { background: #FFB4C3; color: var(--c-night); }
+::selection { background: #ADC4B8; color: #0C2A33; }
 
-/* Titres : grotesque resserrée (axe de largeur), graisse franche. */
-h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; font-weight: 600; font-variation-settings: "wdth" 88; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+/* Titres : Fraunces, graisse légère, axe optique automatique ; un mot en italique sauge pour la voix humaine. */
+h1, h2 { font-family: var(--font-display), Georgia, serif; font-weight: 380; font-optical-sizing: auto; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+h3 { font-family: var(--font-body), system-ui, sans-serif; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; min-width: 0; }
 p { text-wrap: pretty; }
-h1 em, h2 em, h3 em, .display em { font-style: inherit; font-weight: inherit; color: inherit; }
+h1 em, h2 em, .display em, .em { font-style: italic; font-weight: 300; color: var(--c-em); }
+.on-dark { --c-em: #ADC4B8; }
 
-.display { font-family: var(--font-display), system-ui, sans-serif; font-optical-sizing: auto; font-weight: 600; font-variation-settings: "wdth" 88; }
-.display-wide { font-variation-settings: "wdth" 100; }
-.display-tight { font-variation-settings: "wdth" 76; }
+.display { font-family: var(--font-display), Georgia, serif; font-optical-sizing: auto; font-weight: 380; }
+h3.display, .display-ui { font-family: var(--font-display), Georgia, serif; font-weight: 400; letter-spacing: -0.02em; }
+.display-wide, .display-tight { font-variation-settings: normal; }
 .mono { font-family: var(--font-mono), ui-monospace, monospace; font-feature-settings: "zero" 0; letter-spacing: 0; }
 
-:focus-visible { outline: 2px solid var(--c-ruby); outline-offset: 3px; border-radius: 4px; }
-.on-dark :focus-visible { outline-color: #FFB4C3; }
+:focus-visible { outline: 2px solid #2C6170; outline-offset: 3px; border-radius: 4px; }
+.on-dark :focus-visible { outline-color: #ADC4B8; }
 
 /* ───────────────────────── Composants ───────────────────────── */
 @layer components {
@@ -55,10 +58,9 @@ h1 em, h2 em, h3 em, .display em { font-style: inherit; font-weight: inherit; co
   .section-shell { @apply mx-auto w-full max-w-page px-gutter; }
   .section { @apply py-section; }
 
-  /* Repère de section : casse normale, sans capitales espacées ; une petite clé rubis le précède. */
-  /* Repère de section : petite police à chasse fixe, une facette rubis devant. */
-  .eyebrow { @apply inline-flex items-center gap-2.5 text-[0.8rem] font-medium text-ruby-ink; font-family: var(--font-mono), ui-monospace, monospace; }
-  .eyebrow::before { content: ""; width: 0.6rem; height: 0.6rem; flex: none; background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  /* Repère de section : petite police à chasse fixe, capitales espacées, un filet devant. */
+  .eyebrow { @apply inline-flex items-center gap-3 text-[0.72rem] font-medium uppercase text-ruby-ink; letter-spacing: 0.12em; font-family: var(--font-mono), ui-monospace, monospace; }
+  .eyebrow::before { content: ""; width: 1.4rem; height: 1px; flex: none; background: currentColor; }
   .on-dark .eyebrow, .eyebrow.on-dark { @apply text-ruby-glow; }
 
   /* Boutons : 3 niveaux, mêmes dimensions ; ils répondent au survol et s'enfoncent au clic. */
@@ -73,7 +75,7 @@ h1 em, h2 em, h3 em, .display em { font-style: inherit; font-weight: inherit; co
   .btn-night { @apply btn bg-night text-white; }
   .btn-light { @apply btn bg-paper text-night; }
   .on-dark .btn-outline { @apply border-white/35 text-white; }
-  .on-dark .btn-primary, .on-dark .btn-gold { @apply bg-ruby text-white; }
+  .on-dark .btn-primary, .on-dark .btn-gold { @apply bg-paper text-night; }
   .btn-sm { @apply min-h-[2.75rem] px-5 text-[0.92rem]; }
 
   .card { @apply rounded-lg bg-white p-6 shadow-card; transition: box-shadow 250ms var(--ease-out), transform 250ms var(--ease-out); }
@@ -90,8 +92,9 @@ h1 em, h2 em, h3 em, .display em { font-style: inherit; font-weight: inherit; co
 
 /* Survol : uniquement sur les appareils qui ont un vrai pointeur (pas de faux survol au toucher). */
 @media (hover: hover) and (pointer: fine) {
-  .btn-primary:hover, .btn-gold:hover { background-color: #A60F31; box-shadow: 0 12px 30px -12px rgb(200 20 60 / 0.75); }
-  .btn-night:hover { background-color: #2E181D; }
+  .btn-primary:hover, .btn-gold:hover { background-color: #1D4E5D; box-shadow: 0 14px 30px -14px rgb(10 34 42 / 0.7); }
+  .on-dark .btn-primary:hover, .on-dark .btn-gold:hover { background-color: #fff; }
+  .btn-night:hover { background-color: #1D4E5D; }
   .btn-light:hover { background-color: #fff; }
   .btn-outline:hover { border-color: var(--c-night); background-color: var(--c-night); color: #fff; }
   .on-dark .btn-outline:hover { border-color: #fff; background-color: #fff; color: var(--c-night); }
@@ -100,17 +103,17 @@ h1 em, h2 em, h3 em, .display em { font-style: inherit; font-weight: inherit; co
   .u-draw:hover, a:hover .u-draw { background-size: 100% 1px; }
 }
 
-/* ───────────────────────── Signatures v3 ───────────────────────── */
+/* ───────────────────────── Signatures « Pétrole » ───────────────────────── */
 
-/* Accueil : le fond du document est grenat (pas d'éclair clair au rebond iOS, contraste garanti avant la 3D). */
-body:has(#hero) { background: #0C0507; }
+/* Accueil : fond du document pétrole profond (pas d'éclair clair au rebond iOS au-dessus du héros). */
+body:has(#hero) { background: #081D24; }
 
-/* Fond grenat : profondeur sans image, lumière rubis venue du bas. */
+/* Fond pétrole : profondeur sans image, lueur sauge venue d'un angle. (Nom historique conservé.) */
 .ruby-night {
   background:
-    radial-gradient(90% 60% at 70% 30%, rgb(200 20 60 / 0.16) 0%, rgb(200 20 60 / 0) 60%),
-    radial-gradient(120% 80% at 50% 120%, rgb(134 9 31 / 0.55) 0%, rgb(134 9 31 / 0) 60%),
-    #0C0507;
+    radial-gradient(70% 60% at 85% 10%, rgb(173 196 184 / 0.16) 0%, rgb(173 196 184 / 0) 60%),
+    radial-gradient(120% 80% at 10% 120%, rgb(29 78 93 / 0.7) 0%, rgb(29 78 93 / 0) 60%),
+    #0C2A33;
 }
 /* Grain très fin : évite l'aspect « aplat numérique » des grands fonds sombres. */
 .grain { isolation: isolate; }
@@ -120,43 +123,40 @@ body:has(#hero) { background: #0C0507; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Canevas du rubis : fixe derrière le contenu de l'accueil. */
-.ruby-canvas { opacity: 0; }
-/* Image du rubis : affichée tant que la 3D n'a pas pris le relais, ou à sa place (mode léger). */
-.ruby-still { transition: opacity 0.9s var(--ease-out); }
-html[data-ruby="live"] .ruby-still { opacity: 0; }
-html[data-ruby="live"] .ruby-still-only { display: none; }
-html:not([data-ruby="static"]) .ruby-static-only { display: none; }
-
 /* Lignes de titre qui montent depuis un masque */
-.line-mask { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.line-mask { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 .line-mask > span { display: block; }
-#hero .line-mask > span { animation: line-up 1.1s var(--ease-out) both; }
-#hero .line-mask:nth-child(2) > span { animation-delay: 0.07s; }
-#hero .line-mask:nth-child(3) > span { animation-delay: 0.14s; }
-#hero .line-mask:nth-child(4) > span { animation-delay: 0.21s; }
-.hero-fade { animation: hero-rise 0.9s var(--ease-out) 0.45s both; }
+#hero .line-mask > span { animation: line-up 1.2s var(--ease-out) both; }
+#hero .line-mask:nth-child(2) > span { animation-delay: 0.09s; }
+.hero-fade { animation: hero-rise 1s var(--ease-out) 0.4s both; }
+.hero-fade-2 { animation: hero-rise 1s var(--ease-out) 0.6s both; }
+.hero-fade-3 { animation: hero-rise 1s var(--ease-out) 0.85s both; }
 
-/* Indice de geste : n'apparaît que si la 3D tourne, disparaît au premier geste. */
-.drag-hint { transition: opacity 0.6s var(--ease-out); }
-html:not([data-ruby="live"]) .drag-hint, html[data-ruby-touched] .drag-hint { opacity: 0; }
+/* Photo du héros : très lente dérive, la vie sans spectacle. */
+.drift { animation: drift 26s var(--ease-out) infinite alternate; }
+@keyframes drift { from { transform: scale(1.03); } to { transform: scale(1.1) translate3d(-1%, 1%, 0); } }
 
-/* Récit « Brut, taillé, poli » : les étapes se superposent et se relaient quand la section est épinglée. */
-.cut-step + .cut-step { margin-top: 3.5rem; }
-.cut-live .cut-steps { display: grid; }
-.cut-live .cut-step { grid-area: 1 / 1; margin: 0; opacity: 0; pointer-events: none; }
-.cut-live .cut-step .cut-word { transform: translateY(0.35em); filter: blur(10px); transition: transform 0.9s var(--ease-out), filter 0.9s var(--ease-out); }
-.cut-live .cut-step > div { transform: translateY(1rem); transition: transform 0.9s var(--ease-out) 0.08s; }
-.cut-live .cut-step { transition: opacity 0.6s var(--ease-out); }
-.cut-live .cut-step.is-on { opacity: 1; pointer-events: auto; }
-.cut-live .cut-step.is-on .cut-word, .cut-live .cut-step.is-on > div { transform: none; filter: none; }
-.cut-live .cut-progress { display: grid; }
+/* Apparitions au défilement (pilotées par <Motion />) : visibles par défaut sans JavaScript. */
+.js [data-rv] { opacity: 0; transform: translateY(22px); transition: opacity 1s var(--ease-out), transform 1s var(--ease-out); }
+.js [data-rv].in { opacity: 1; transform: none; }
+.js [data-rv] .line-mask > span { transform: translateY(105%); transition: transform 1.1s var(--ease-out); }
+.js [data-rv].in .line-mask > span { transform: none; }
+.js [data-rv].in .line-mask:nth-child(2) > span { transition-delay: 0.08s; }
+/* Photo révélée par un rideau qui s'ouvre */
+.js [data-curtain] { clip-path: inset(12% 8% 12% 8% round 2rem); transition: clip-path 1.4s var(--ease-out); }
+.js [data-curtain].in { clip-path: inset(0 0 0 0 round 2rem); }
+.js [data-curtain] img { transform: scale(1.12); transition: transform 1.8s var(--ease-out); }
+.js [data-curtain].in img { transform: scale(1); }
 
-/* Certificat : fond guilloché (trame de sécurité), dessiné en CSS. */
+/* Sections superposées : chaque feuille glisse sur la précédente, coins arrondis. */
+.sheet { position: relative; z-index: 1; margin-top: -2rem; border-radius: 2rem 2rem 0 0; }
+@media (min-width: 1024px) { .sheet { margin-top: -2.5rem; border-radius: 2.5rem 2.5rem 0 0; } }
+
+/* Fiche d'immatriculation : trame de sécurité en lignes de niveau, dessinée en CSS. */
 .guilloche {
   background:
-    repeating-radial-gradient(circle at 110% -10%, transparent 0 9px, rgb(200 20 60 / 0.06) 9px 10px),
-    repeating-radial-gradient(circle at -10% 110%, transparent 0 11px, rgb(200 20 60 / 0.05) 11px 12px);
+    repeating-radial-gradient(ellipse at 110% -10%, transparent 0 9px, rgb(20 61 74 / 0.06) 9px 10px),
+    repeating-radial-gradient(ellipse at -10% 110%, transparent 0 11px, rgb(75 119 102 / 0.06) 11px 12px);
 }
 
 /* Défilement des noms de compagnies */
@@ -199,7 +199,10 @@ html[data-consent-open] .dock, html[data-menu-open] .dock { opacity: 0; pointer-
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   .reveal, .hero-line { animation: none !important; opacity: 1 !important; transform: none !important; }
-  .line-mask > span, .hero-fade { animation: none !important; transform: none !important; opacity: 1 !important; }
+  .line-mask > span, .hero-fade, .hero-fade-2, .hero-fade-3 { animation: none !important; transform: none !important; opacity: 1 !important; }
+  .js [data-rv], .js [data-rv] .line-mask > span { opacity: 1 !important; transform: none !important; }
+  .js [data-curtain] { clip-path: none !important; }
+  .js [data-curtain] img, .drift { transform: none !important; animation: none !important; }
   .shine::after { display: none; }
   .js [data-enter] { opacity: 1 !important; animation: none !important; }
   .marquee { animation: none !important; flex-wrap: wrap; width: auto; justify-content: center; }

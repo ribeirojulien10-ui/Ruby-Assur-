@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RubyStill } from "@/components/ruby/RubyStill";
+import { Contours } from "@/components/brand/Contours";
 import { QuoteForm } from "@/components/QuoteForm";
 import { BookingButton } from "@/components/BookingEmbed";
 import { Clock, Mail, Phone } from "lucide-react";
@@ -32,9 +32,7 @@ export default function ContactPage() {
   return (
     <>
       <section className="on-dark ruby-night grain relative overflow-hidden text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 top-2 w-44 opacity-90 sm:-right-10 sm:w-72 lg:right-[6%] lg:top-6 lg:w-[26rem]">
-          <RubyStill variant="raw" stillOnly={false} priority />
-        </div>
+        <Contours className="absolute -right-[50%] -top-[40%] w-[140%] lg:-right-[6%] lg:w-[58%]" opacity={0.22} />
         <div className="relative mx-auto w-full max-w-page px-gutter pb-28 pt-10 sm:pb-32 lg:pt-16">
           <p className="eyebrow">Contact</p>
           <h1 className="display display-tight mt-4 max-w-[13ch] text-display-xl text-white">Votre devis gratuit, en trois étapes.</h1>

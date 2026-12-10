@@ -14,20 +14,17 @@
     "@vercel/analytics": "^2.0.1",
     "better-auth": "^1.7.17",
     "framer-motion": "^12.40.0",
-    "gsap": "^3.15.1",
     "lucide-react": "^0.468.0",
     "next": "16.4.5",
     "react": "latest",
     "react-dom": "latest",
-    "resend": "^6.12.4",
-    "three": "^0.187.0"
+    "resend": "^6.12.4"
   },
   "devDependencies": {
     "@next/swc-wasm-nodejs": "16.4.5",
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
-    "@types/three": "^0.187.0",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.5.15",
     "tailwindcss": "^3.4.17",

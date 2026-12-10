@@ -1,19 +1,20 @@
 import type { Config } from "tailwindcss";
 
 /**
- * DESIGN SYSTEM Ruby Assur' — v3 « Taillé pour vous ».
+ * DESIGN SYSTEM Ruby Assur' — « Pétrole ».
  *
- * Une seule famille de couleur, celle du nom : noir grenat (profondeur), rubis (le signal),
- * porcelaine rosée (les zones de lecture), quartz rose (filets et textes secondaires sur fond sombre).
- * Titres : Bricolage Grotesque (grotesque à axes optique et largeur) — Texte : Geist — Données : Geist Mono.
+ * Bleu pétrole profond (confiance, profondeur), blanc porcelaine (lecture), vert sauge (accents, douceur),
+ * graphite (texte). Le rubis n'existe plus que dans le logo.
+ * Titres : Fraunces (éditorial, axe optique) — Texte : Geist — Données réglementaires : Geist Mono.
  *
- * Les anciens noms (night, stone, brass, champagne, ivory, navy, gold, off…) restent définis et pointent
+ * Les anciens noms (night, stone, ruby, brass, champagne, ivory, navy, gold, off…) restent définis et pointent
  * vers cette palette : pages légales, portail et Avent héritent du style sans modification.
+ * « ruby » désigne désormais la couleur d'action de l'interface (pétrole), pas la pierre.
  */
-const night = { DEFAULT: "#160A0D", 950: "#0C0507", 900: "#160A0D", 800: "#211015", 700: "#2E181D", 600: "#43252B", 500: "#5E3740" };
-const stone = { DEFAULT: "#F2E9E6", deep: "#E6D7D2", soft: "#F8F2F0" };
-const ruby = { DEFAULT: "#C8143C", deep: "#86091F", ink: "#A10F30", light: "#F27A92", glow: "#FFB4C3" };
-const brass = { DEFAULT: "#D9A3A0", light: "#F1D2CE", deep: "#94524C" };
+const night = { DEFAULT: "#143D4A", 950: "#081D24", 900: "#0C2A33", 800: "#143D4A", 700: "#1D4E5D", 600: "#2C6170", 500: "#4A7B88" };
+const stone = { DEFAULT: "#EEF2EE", deep: "#E0E8E2", soft: "#F5F7F3" };
+const ruby = { DEFAULT: "#143D4A", deep: "#0C2A33", ink: "#4B7766", light: "#ADC4B8", glow: "#C9DBD0" };
+const brass = { DEFAULT: "#ADC4B8", light: "#D5E2D9", deep: "#4B7766" };
 
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
@@ -23,11 +24,14 @@ const config: Config = {
       colors: {
         night,
         stone,
-        ruby: { ...ruby, navy: night.DEFAULT, ink: ruby.ink, glacier: brass.light, frost: stone.DEFAULT, sand: stone.deep, gold: brass.DEFAULT, line: "#E3D3CE" },
+        ruby: { ...ruby, navy: night.DEFAULT, ink: ruby.ink, glacier: brass.light, frost: stone.DEFAULT, sand: stone.deep, gold: brass.DEFAULT, line: "#DCE3DE" },
         brass,
-        paper: "#FBF7F6",
-        ink: { DEFAULT: "#1B0D11", soft: "#43282F", muted: "#6E5258", faint: "#715A5F" },
-        line: { DEFAULT: "#E3D3CE", cool: "#E8DCD8", dark: "rgb(255 255 255 / 0.12)" },
+        paper: "#FAF9F7",
+        garnet: "#C8143C",
+        sage: { DEFAULT: "#ADC4B8", deep: "#4B7766", soft: "#E0E8E2" },
+        graphite: "#14161A",
+        ink: { DEFAULT: "#14161A", soft: "#38424A", muted: "#56616A", faint: "#66717A" },
+        line: { DEFAULT: "#DCE3DE", cool: "#E4EAE5", dark: "rgb(255 255 255 / 0.12)" },
         // États (portail) : toujours accompagnés d'un libellé et d'une icône
         ok: { DEFAULT: "#1E7A4C", soft: "#E3F2EA" },
         warn: { DEFAULT: "#8A5A00", soft: "#FBF0D6" },
@@ -38,8 +42,8 @@ const config: Config = {
         ivory: stone,
         champagne: { DEFAULT: brass.DEFAULT, light: brass.light, deep: ruby.DEFAULT, ink: ruby.ink },
         navy: { DEFAULT: night.DEFAULT, deep: night[800], accent: night[700], light: night[600] },
-        gold: { DEFAULT: brass.DEFAULT, light: brass.light, muted: "#C8A96E33", ink: ruby.ink },
-        off: { white: stone.DEFAULT, gray: "#E3D3CE" },
+        gold: { DEFAULT: brass.DEFAULT, light: brass.light, muted: "#ADC4B833", ink: ruby.ink },
+        off: { white: stone.DEFAULT, gray: "#DCE3DE" },
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],
@@ -60,13 +64,13 @@ const config: Config = {
       maxWidth: { page: "78rem", prose: "40rem" },
       borderRadius: { sm: "0.375rem", md: "0.625rem", lg: "1rem", xl: "1.5rem", "2xl": "2rem" },
       boxShadow: {
-        hairline: "0 0 0 1px rgb(22 10 13 / 0.08)",
-        card: "0 1px 2px rgb(22 10 13 / 0.05), 0 0 0 1px rgb(22 10 13 / 0.07)",
-        lift: "0 24px 48px -24px rgb(22 10 13 / 0.35), 0 2px 6px -2px rgb(22 10 13 / 0.08)",
-        elevated: "0 24px 48px -24px rgb(22 10 13 / 0.35)",
-        soft: "0 18px 40px -18px rgb(22 10 13 / 0.2)",
-        gem: "0 10px 30px -6px rgb(200 20 60 / 0.55)",
-        glow: "0 0 0 1px rgb(255 180 195 / 0.14), 0 30px 80px -30px rgb(200 20 60 / 0.6)",
+        hairline: "0 0 0 1px rgb(10 34 42 / 0.08)",
+        card: "0 1px 2px rgb(10 34 42 / 0.05), 0 0 0 1px rgb(10 34 42 / 0.07)",
+        lift: "0 24px 48px -24px rgb(10 34 42 / 0.35), 0 2px 6px -2px rgb(10 34 42 / 0.08)",
+        elevated: "0 24px 48px -24px rgb(10 34 42 / 0.35)",
+        soft: "0 18px 40px -18px rgb(10 34 42 / 0.2)",
+        gem: "0 10px 30px -6px rgb(20 61 74 / 0.45)",
+        glow: "0 0 0 1px rgb(173 196 184 / 0.18), 0 40px 90px -40px rgb(0 0 0 / 0.7)",
       },
       transitionTimingFunction: { out: "cubic-bezier(0.23, 1, 0.32, 1)", drawer: "cubic-bezier(0.32, 0.72, 0, 1)" },
       animation: {
